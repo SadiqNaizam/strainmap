@@ -82,7 +82,7 @@ export function driverLabel(key) {
 // Skeleton: joint objects with rest offsets, rest rotation and driver share.
 // ---------------------------------------------------------------------------
 const LS = 0.06, TS = 0.095, CS = 0.062;
-const SKELETON = [
+export const SKELETON = [
   { id: 'root', parent: null, off: [0, 0, 0], drive: 'root' },
   { id: 'L0', parent: 'root', off: [0, 0.07, -0.035], rest: [-4, 0, 0], drive: 'lumbar', share: 1 / 3 },
   { id: 'L1', parent: 'L0', off: [0, LS, 0], rest: [-4, 0, 0], drive: 'lumbar', share: 1 / 3 },

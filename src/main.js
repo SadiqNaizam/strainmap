@@ -6,20 +6,8 @@ import { PRESETS, PRESET_BY_ID, PRESET_GROUPS } from './presets.js';
 import { evaluate, ZONE_INSTANCES, zoneLabel, scoreWord } from './stress.js';
 import { hotspotsFrom, paintBody, Nerves, heatCss } from './overlays.js';
 import { REGIONS, REGION_BY_ID, EXERCISES, EXERCISE_BY_ID, RED_FLAGS } from './exercises.js';
-
-const $ = (s, el = document) => el.querySelector(s);
-const h = (tag, attrs = {}, ...kids) => {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs || {})) {
-    if (v == null || v === false) continue;
-    if (k === 'class') el.className = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'html') el.innerHTML = v;
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(k));
-  return el;
-};
+import { $, h } from './dom.js';
+import { initTrack, reportSection, renderPip, onScanCleared, addBlobs, trackState } from './track.js';
 const pct = (v) => `${Math.round(v * 100)}%`;
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -71,6 +59,17 @@ scene.add(grid);
 
 const rig = new Rig();
 scene.add(rig.group);
+// Translucent "ghost" of an earlier check-in, drawn over the current figure
+const ghost = new Rig();
+ghost.setHandles(false);
+ghost.skinMat.vertexColors = false;
+ghost.skinMat.color.set('#5a78c8');
+ghost.skinMat.transparent = true;
+ghost.skinMat.opacity = 0.3;
+ghost.skinMat.depthWrite = false;
+for (const m of ghost.meshes) { m.castShadow = false; m.receiveShadow = false; m.renderOrder = 2; }
+ghost.group.visible = false;
+scene.add(ghost.group);
 const props = new PropSet(scene, rig);
 const nerveScene = new THREE.Scene();
 const nerves = new Nerves(nerveScene, rig);
@@ -84,11 +83,14 @@ function renderAll() {
   renderer.shadowMap.autoUpdate = false;
   renderer.clearDepth();
   rig.group.visible = false;
+  const ghostOn = ghost.group.visible;
+  ghost.group.visible = false;
   const bg = scene.background, fog = scene.fog;
   scene.background = null; scene.fog = null; scene.overrideMaterial = depthOnly;
   renderer.render(scene, camera);
   scene.overrideMaterial = null; scene.background = bg; scene.fog = fog;
   rig.group.visible = true;
+  ghost.group.visible = ghostOn;
   renderer.render(nerveScene, camera);
   renderer.shadowMap.autoUpdate = true;
   renderer.autoClear = true;
@@ -114,6 +116,7 @@ const S = {
   ex: null,              // exercise playback
   view: '34',
   dirty: true,
+  scan: null,            // photo scan on stage (see track.js)
 };
 
 // ---------------------------------------------------------------------------
@@ -226,6 +229,7 @@ function loadPreset(id, { instant = false, keepCamera = false } = {}) {
   const p = PRESET_BY_ID[id];
   if (!p) return;
   stopExercise(false);
+  clearScan(true);
   S.preset = p;
   S.custom = false;
   S.ctx = { ...(p.ctx || {}) };
@@ -272,7 +276,8 @@ function stopExercise(restore = true) {
   $('#exBanner').hidden = true;
   $('#stageHint').hidden = false;
   renderPain();
-  if (restore && S.preset) loadPreset(S.preset.id);
+  if (restore && S.scan) showScan(S.scan);
+  else if (restore && S.preset) loadPreset(S.preset.id);
 }
 function stepExercise(dt) {
   const E = S.ex;
@@ -341,10 +346,10 @@ function viewDir(view, f) {
     }
   }
 }
-function frameCamera(pose, instant = false, view = null) {
+function frameCamera(pose, instant = false, view = null, dirOverride = null) {
   const f = bodyFrame(pose);
-  S.view = view || '34';
-  const dir = viewDir(S.view, f);
+  S.view = dirOverride ? 'photo' : view || '34';
+  const dir = dirOverride ? dirOverride.clone().normalize() : viewDir(S.view, f);
   const aspect = Math.max(0.5, Math.min(1.6, stage.clientWidth / Math.max(1, stage.clientHeight)));
   const dist = (f.radius / Math.sin((camera.fov * DEG) / 2)) * (aspect < 1 ? 1.35 / aspect : 1.06);
   const target = f.center.clone();
@@ -546,6 +551,7 @@ function markCustom() {
   settle();
 }
 function settle() {
+  if (S.scan) { groundTo(0); placeStool(); return; }
   if (!S.preset) return;
   if (S.preset.seat != null) seatTo(S.preset.seat);
   else if (S.preset.ground != null) groundTo(S.preset.ground);
@@ -559,6 +565,87 @@ function mirrorIfSymmetric(driver) {
 }
 
 // ---------------------------------------------------------------------------
+// Photo scans (Track tab)
+// ---------------------------------------------------------------------------
+const clonePose = (p) => JSON.parse(JSON.stringify(p));
+// Feet on the floor; returns a grounded copy without disturbing the figure on stage
+function groundedPose(pose) {
+  const prev = rig.pose;
+  rig.applyPose(clonePose(pose));
+  groundTo(0);
+  const out = clonePose(rig.pose);
+  rig.applyPose(prev);
+  return out;
+}
+// A backless stool under a seated avatar
+function placeStool() {
+  if (!S.scan || S.scan.posture !== 'sitting') { props.set([]); return; }
+  rig.group.updateMatrixWorld(true);
+  let min = Infinity;
+  for (const m of rig.meshes) {
+    if (m.userData.joint !== 'root') continue;
+    const p = m.geometry.attributes.position;
+    for (let i = 0; i < p.count; i += 2) { gv.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (gv.y < min) min = gv.y; }
+  }
+  const c = rig.worldPos('root', [0, 0, -0.03]);
+  const seatH = Math.round(Math.max(0.12, min + 0.01) * 100) / 100;
+  props.set([['barStool', { seatH, footrest: false, pos: [Math.round(c.x * 50) / 50, 0, Math.round(c.z * 50) / 50] }]]);
+}
+function photoCamDir(cam) {
+  const az = (cam ? cam.az : 90) * DEG;
+  return new THREE.Vector3(Math.sin(az), 0.1, Math.cos(az));
+}
+function showScan(scan, { keepCamera = false } = {}) {
+  stopExercise(false);
+  S.anim = null;
+  S.scan = scan;
+  S.preset = null;
+  S.custom = false;
+  S.cameFrom = null;
+  S.ctx = { ...(scan.ctx || {}) };
+  S.minutes = null;
+  S.openZone = null;
+  const pose = groundedPose(scan.pose);
+  rig.applyPose(pose);
+  placeStool();
+  if (scan.compare && scan.compare.pose) {
+    ghost.applyPose(groundedPose(scan.compare.pose));
+    ghost.group.visible = true;
+  } else ghost.group.visible = false;
+  if (!keepCamera) {
+    const first = (scan.cams || []).find((c) => scan.photos && scan.photos[0] && c.photoId === scan.photos[0].id) || (scan.cams || [])[0];
+    frameCamera(pose, false, null, photoCamDir(first));
+  }
+  renderPresetList();
+  refresh(true);
+  renderReport();
+  renderEditor();
+  renderPip(scan);
+  if (S.tab === 'track') $('#stageHint').textContent = 'Your avatar, posed from the photos.';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* sandboxed */ }
+  S.dirty = true;
+  return S.results;
+}
+function clearScan(silent = false) {
+  if (!S.scan) return;
+  S.scan = null;
+  ghost.group.visible = false;
+  props.set([]);
+  renderPip(null);
+  if (!silent) loadPreset('stand_neutral', { keepCamera: false });
+  if (S.tab === 'track') $('#stageHint').textContent = 'Add photos to build an avatar of your posture.';
+  onScanCleared();
+}
+// Strain results for a pose without changing what's on stage
+function evaluatePose(pose, ctx = {}) {
+  const prev = clonePose(rig.pose);
+  rig.applyPose(groundedPose(pose));
+  const r = evaluate(rig, ctx);
+  rig.applyPose(prev);
+  return r;
+}
+
+// ---------------------------------------------------------------------------
 // UI: tabs
 // ---------------------------------------------------------------------------
 function setTab(t) {
@@ -569,7 +656,8 @@ function setTab(t) {
   if (t === 'pose') { setLayer('handles', true); if (!S.selected) selectDriver('neck'); }
   else if (S.layers.handles && !S.handlesByUser) setLayer('handles', false);
   $('#stageHint').textContent = t === 'pose' ? 'Drag the dots to move joints, or click a body part to edit it.'
-    : t === 'pain' ? 'Click where it hurts. Blue marks your pain; warm colours show strain.' : 'Click a glowing area to learn what it is.';
+    : t === 'pain' ? 'Click where it hurts. Blue marks your pain; warm colours show strain.'
+      : t === 'track' ? (S.scan ? 'Your avatar, posed from the photos.' : 'Add photos to build an avatar of your posture.') : 'Click a glowing area to learn what it is.';
 }
 document.querySelectorAll('[role=tab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
@@ -662,7 +750,10 @@ function shortDriver(k) {
   return d.side ? `${d.side === 'l' ? 'L' : 'R'} ${base.toLowerCase()}` : base;
 }
 $('#symToggle').addEventListener('change', (e) => { S.symmetric = e.target.checked; });
-$('#resetPose').addEventListener('click', () => S.preset && loadPreset(S.preset.id, { keepCamera: true }));
+$('#resetPose').addEventListener('click', () => {
+  if (S.scan) showScan(S.scan, { keepCamera: true });
+  else if (S.preset) loadPreset(S.preset.id, { keepCamera: true });
+});
 
 // ---------------------------------------------------------------------------
 // UI: report
@@ -692,8 +783,9 @@ function renderReport(pending = false) {
   const P = S.preset;
   const root = $('#report');
   if (!R) return;
-  const title = S.ex ? S.ex.ex.name : S.custom ? 'Your adjusted pose' : (P ? P.name : 'Custom pose');
-  const sub = S.ex ? 'Exercise demonstration' : S.custom && P ? `Started from: ${P.name}` : P ? P.group : '';
+  const SC = S.scan;
+  const title = S.ex ? S.ex.ex.name : S.custom ? 'Your adjusted pose' : SC ? SC.title : (P ? P.name : 'Custom pose');
+  const sub = S.ex ? 'Exercise demonstration' : S.custom && SC ? `Started from: ${SC.title}` : S.custom && P ? `Started from: ${P.name}` : SC ? SC.sub : P ? P.group : '';
   const scoreCls = R.score >= 78 ? 'low' : R.score >= 58 ? 'mid' : 'high';
 
   const head = h('div', { class: 'rhead' },
@@ -773,7 +865,9 @@ function renderReport(pending = false) {
     tips = h('section', { class: 'tips' }, h('h3', {}, 'What would help'), tt.length ? h('ul', {}, tt.map((t) => h('li', {}, t))) : h('p', {}, 'This position looks comfortable. Keep moving between positions through the day.'));
   }
 
-  root.replaceChildren(head, score, metrics, fixBox || '', h('h3', { class: 'zh' }, 'Where it strains'), list, tips, S.ex ? '' : time);
+  if (SC && !S.custom) SC.score = R.score;
+  const scanBox = SC ? reportSection(SC) : '';
+  root.replaceChildren(head, score, metrics, fixBox || '', scanBox, h('h3', { class: 'zh' }, SC ? 'Where the avatar strains' : 'Where it strains'), list, tips, S.ex ? '' : time);
   void pending;
 }
 
@@ -936,6 +1030,13 @@ refresh(true);
 renderReport();
 renderEditor();
 requestAnimationFrame(frame);
+initTrack({
+  PRESETS, PRESET_BY_ID,
+  showScan, clearScan, evaluatePose,
+  scanActive: () => !!S.scan,
+  lookFrom: (cam) => frameCamera(rig.pose, false, null, photoCamDir(cam)),
+  openPreset: (id) => { loadPreset(id); },
+}).catch((e) => console.error('Track init failed', e));
 
 // Small API for automated checks
 window.__app = {
@@ -950,4 +1051,7 @@ window.__app = {
   setLayer,
   setTab,
   results: () => S.results,
+  showScan, clearScan,
+  addPhotos: (blobs) => addBlobs(blobs),
+  track: trackState,
 };

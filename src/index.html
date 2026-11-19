@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strainmap: how posture loads your muscles and nerves</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='4' r='3' fill='%23182524'/%3E%3Cpath d='M11 8v7M6 11c2 1 8 1 10 0M11 15l-3 6M11 15l3 6' stroke='%23182524' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='11' cy='11' r='3.2' fill='%23d9453a' opacity='.85'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;750&display=swap" rel="stylesheet">
@@ -48,8 +49,8 @@ aside { overflow-y: auto; background: var(--panel); min-height: 0; }
 #right { border-left: 1px solid var(--line); }
 
 /* Tabs */
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 12px 14px 10px; position: sticky; top: 0; background: var(--panel); z-index: 2; border-bottom: 1px solid var(--line); }
-.tabs button { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 8px 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 12px 14px 10px; position: sticky; top: 0; background: var(--panel); z-index: 2; border-bottom: 1px solid var(--line); }
+.tabs button { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 8px 4px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
 .tabs button[aria-selected=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .panel { padding: 14px; }
 .panel > p.lead { margin: 2px 2px 12px; color: var(--muted); font-size: 14px; }
@@ -183,6 +184,121 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .time output { color: var(--teal-d); }
 .disclaimer { padding: 0 16px 18px; font-size: 12px; color: var(--muted); }
 
+
+/* Track tab */
+#panel-track.drop { outline: 2px dashed var(--teal); outline-offset: -8px; border-radius: 10px; }
+.personbar { display: flex; gap: 8px; align-items: end; margin: 0 2px 12px; }
+.fld { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.fld.small { flex: 0 0 104px; }
+.fld.inline { display: flex; align-items: center; gap: 8px; margin: 10px 2px 6px; }
+.fld.inline label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.fld label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.fld select, .fld input, .pmeta select, .charthead select, .camdlg select, .adjdlg select { width: 100%; min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 7px; padding: 6px 8px; font-size: 14px; }
+.tcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 14px; margin-bottom: 12px; }
+.tcard > h3 { font-size: 15px; margin: 0 0 4px; }
+.tcard .lead { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btnrow.backup { margin-top: 10px; gap: 2px 12px; }
+.textbtn.danger { color: var(--hot); }
+.howto { margin: 10px 0 0; font-size: 13.5px; }
+.howto summary { cursor: pointer; color: var(--teal-d); font-weight: 600; }
+.howto ul { margin-top: 8px; }
+.pcards { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.pcard { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
+.pthumb { border: none; padding: 0; background: #1d2a29; border-radius: 6px; overflow: hidden; line-height: 0; min-width: 52px; min-height: 70px; }
+.pthumb:disabled { cursor: default; }
+.pmeta { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.pstat { color: var(--muted); }
+.pstat.err { color: #9d2a26; }
+.pact { display: flex; gap: 12px; }
+.pact .textbtn { font-size: 13px; padding: 2px 0; }
+#trackStatus:empty { display: none; }
+.warn { margin: 10px 0 0; padding: 8px 10px 8px 26px; background: #fbf4e4; border-radius: 8px; font-size: 13px; color: #6d4c0b; display: grid; gap: 3px; }
+.fitbox { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 10px; }
+.fitline { margin: 0; font-size: 13.5px; }
+.q.good { color: var(--teal-d); } .q.fair { color: #a35a12; } .q.poor { color: var(--hot); }
+.saverow { display: flex; gap: 8px; }
+.saverow .fld.small { flex-basis: 140px; }
+.fld.posture { flex: 0 0 148px; }
+.seg.mini { box-shadow: none; padding: 2px; }
+.seg.mini button { padding: 4px 8px; font-size: 12.5px; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; align-self: end; padding-bottom: 6px; white-space: nowrap; }
+.history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.history li { display: grid; grid-template-columns: 1fr auto; align-items: center; border-radius: 8px; }
+.history li.on { background: var(--teal-l); }
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) 40px 58px; gap: 6px; align-items: center; text-align: left; border: none; background: transparent; padding: 6px 8px; border-radius: 8px; }
+.hrow:hover { background: #edf1ee; }
+.hdate { font-weight: 600; font-size: 14px; display: grid; min-width: 0; white-space: nowrap; }
+.hdate small, .hval small { font-weight: 400; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hval { display: grid; text-align: right; font-variant-numeric: tabular-nums; }
+.hval b { font-size: 15px; }
+.history .del { font-size: 12.5px; color: var(--muted); padding: 4px 6px; }
+.chart { margin: 6px 0 4px; }
+.charthead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.charthead h4 { margin: 0; font-size: 13.5px; }
+.charthead select { width: auto; max-width: 60%; font-size: 13px; padding: 4px 6px; }
+.chartplot { position: relative; cursor: pointer; }
+.chartplot svg { display: block; overflow: visible; }
+.chartplot .grid { stroke: #e3e9e5; stroke-width: 1; }
+.chartplot .ref { stroke: #7c8b88; stroke-width: 1; stroke-dasharray: 3 3; }
+.chartplot .tick, .chartplot .reflabel { font-size: 10.5px; fill: var(--muted); font-family: var(--font); }
+.chartplot .series { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linejoin: round; }
+.chartplot .pt { fill: var(--teal); stroke: var(--card); stroke-width: 2; }
+.chartplot .pt.on, .chartplot .pt.hover { r: 6; fill: var(--teal-d); }
+.charttip { position: absolute; left: 0; top: 0; width: 120px; background: var(--ink); color: #fff; border-radius: 7px; padding: 5px 8px; font-size: 12px; display: grid; pointer-events: none; }
+.charttip[hidden] { display: none; }
+.charttip strong { font-size: 13.5px; }
+
+/* Scan report */
+.cmpline { margin-top: 0 !important; }
+.ghostsw { width: 14px; height: 10px; border-radius: 3px; background: rgba(90,120,200,0.35); border: 1px solid #5a78c8; display: inline-block; vertical-align: -1px; margin-right: 6px; }
+.mlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.mrow { display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "n v p" "n d d"; gap: 0 8px; align-items: center; padding: 6px 6px; border-radius: 7px; cursor: pointer; list-style: none; font-size: 14px; }
+.mrow::-webkit-details-marker { display: none; }
+.mrow:hover { background: #edf1ee; }
+.mname { grid-area: n; font-weight: 600; line-height: 1.25; }
+.mval { grid-area: v; font-variant-numeric: tabular-nums; text-align: right; }
+.pill { grid-area: p; font-size: 11.5px; padding: 1px 7px; border-radius: 8px; font-weight: 600; }
+.pill.good { background: var(--teal-l); color: var(--teal-d); }
+.pill.watch { background: #fbecd6; color: #8a4b0c; }
+.pill.high { background: var(--hot-l); color: #9d2a26; }
+.delta { grid-area: d; font-size: 12px; text-align: right; color: var(--muted); }
+.delta.better { color: var(--teal-d); } .delta.worse { color: #9d2a26; }
+.delta.better::before { content: "↑ better "; } .delta.worse::before { content: "↓ worse "; }
+.mhelp { margin: 0 6px 8px; font-size: 13px; color: var(--muted); }
+.matches small.verdict { margin-left: 6px; }
+.matches button { grid-template-columns: 1fr 56px 38px; }
+
+/* Photo picture-in-picture */
+#photoPip { position: absolute; left: 12px; bottom: 64px; background: rgba(255,255,255,0.95); border: 1px solid var(--line); border-radius: 10px; padding: 5px; box-shadow: 0 2px 12px rgba(24,37,36,0.12); display: grid; gap: 4px; }
+#photoPip[hidden] { display: none; }
+.pipimg { border: none; padding: 0; background: #1d2a29; border-radius: 6px; line-height: 0; overflow: hidden; }
+.pipbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 2px; }
+.pipnav { display: flex; align-items: center; gap: 4px; }
+.pipnav button { border: 1px solid var(--line); background: var(--card); border-radius: 6px; width: 24px; height: 24px; line-height: 1; padding: 0; }
+
+/* Dialogs */
+.camdlg, .adjdlg { border: none; border-radius: 14px; padding: 14px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); background: var(--panel); color: var(--ink); box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.camdlg::backdrop, .adjdlg::backdrop { background: rgba(16,24,24,0.6); }
+.dlghead, .dlgfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.dlghead { margin-bottom: 10px; }
+.dlghead h3 { font-size: 17px; }
+.dlgfoot { margin-top: 10px; }
+.dlgfoot select { width: auto; }
+.grow { flex: 1; }
+.inl { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.inl select { width: auto; }
+.camwrap { position: relative; background: #000; border-radius: 10px; overflow: hidden; line-height: 0; }
+.camwrap video { width: min(860px, calc(100vw - 52px)); max-height: calc(100dvh - 210px); object-fit: contain; display: block; }
+.camcount { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 120px; font-weight: 750; text-shadow: 0 2px 20px rgba(0,0,0,0.6); pointer-events: none; line-height: 1; }
+.camdlg.flash .camwrap { outline: 6px solid #fff; }
+.adjwrap { line-height: 0; display: grid; place-items: center; background: #1d2a29; border-radius: 10px; overflow: hidden; }
+.adjcanvas { touch-action: none; }
+.adjlabel { font-weight: 600; font-size: 14px; }
+.legendline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.l { background: #1f9c8f; } .dot.r { background: #e2672b; } .dot.b { background: #ffd34d; }
+
 @media (max-width: 1100px) {
   .app { grid-template-columns: 300px minmax(0, 1fr) 320px; }
   .tagline { display: none; }
@@ -202,6 +318,10 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   #stageHint { display: none; }
   .toolbar { bottom: 8px; gap: 6px; }
   .seg button { padding: 5px 7px; font-size: 12px; }
+  #photoPip { top: 8px; bottom: auto; left: 8px; padding: 3px; }
+  #photoPip canvas { width: 64px !important; height: auto !important; }
+  .pipbar { font-size: 11px; }
+  .pipbar > span:first-child { display: none; }
 }
 </style>
 </head>
@@ -223,8 +343,9 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   <aside id="left">
     <div class="tabs" role="tablist" aria-label="Mode">
       <button role="tab" data-tab="postures" aria-selected="true" aria-controls="panel-postures">Postures</button>
-      <button role="tab" data-tab="pose" aria-selected="false" aria-controls="panel-pose">Move joints</button>
-      <button role="tab" data-tab="pain" aria-selected="false" aria-controls="panel-pain">Pain relief</button>
+      <button role="tab" data-tab="pose" aria-selected="false" aria-controls="panel-pose">Joints</button>
+      <button role="tab" data-tab="pain" aria-selected="false" aria-controls="panel-pain">Pain</button>
+      <button role="tab" data-tab="track" aria-selected="false" aria-controls="panel-track">Track</button>
     </div>
     <div class="panel" role="tabpanel" id="panel-postures">
       <div id="presetList"></div>
@@ -243,12 +364,16 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
       <div class="editbar" style="margin-top:8px"><span></span><button type="button" class="textbtn" id="clearPain">Clear</button></div>
       <div id="painResults"></div>
     </div>
+    <div class="panel" role="tabpanel" id="panel-track" hidden>
+      <div id="trackPanel"><p class="empty">Loading…</p></div>
+    </div>
   </aside>
 
   <main id="stage">
     <canvas id="scene" aria-label="3D figure showing strain on muscles, joints and nerves"></canvas>
     <div id="labels"></div>
     <div id="stageHint">Click a glowing area to learn what it is.</div>
+    <div id="photoPip" hidden></div>
     <div id="exBanner" hidden role="status"><div><span id="exName"></span><small id="exDose"></small></div><button type="button" id="exStop">Stop</button></div>
     <div class="toolbar">
       <div class="seg" role="group" aria-label="Camera view">
