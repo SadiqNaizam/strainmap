@@ -1,0 +1,488 @@
+// Posture presets. Each "strain" preset links to a corrected version.
+// Pose specs are compact: "hip" applies to both sides, "hip_l" overrides one side.
+// ground: y-level the lowest body point rests on (floor 0, mattress 0.555); omit for seated poses.
+
+const BED = 0.553;
+const officeCtx = { backSupport: true, lumbarSupport: true, armSupport: true };
+
+export const PRESETS = [
+  // ------------------------------------------------------------- Sitting
+  {
+    id: 'sit_ergo', feet: 0.004, seat: 0.44, group: 'Sitting', name: 'Office chair, set up well', verdict: 'good',
+    blurb: 'Back supported, screen at eye level, feet flat.',
+    props: [['officeChair', { recline: 10 }], ['desk', { item: 'monitor' }]],
+    ctx: officeCtx,
+    pose: {
+      root: { p: [0, 0.55, -0.1], pitch: -10 },
+      thoracic: { flex: 0 }, neck: { flex: 8 }, head: { flex: 2 },
+      shoulder: { flex: 24, abd: 8 }, elbow: { flex: 88, pron: 80 }, wrist: { flex: -4 },
+      hip: { flex: 76, abd: 4 }, knee: { flex: 84 }, ankle: { flex: 4 },
+    },
+    tips: [
+      'Hips level with or slightly above the knees, feet flat on the floor or a footrest.',
+      'Backrest reclined to about 100–110°, with lumbar support filling the curve of your lower back.',
+      'Top of the screen at eye level, about an arm\'s length away.',
+      'Elbows near 90° and close to your sides; wrists straight; shoulders relaxed.',
+      'Even a good posture needs breaks: stand up and move every 30–45 minutes.',
+    ],
+  },
+  {
+    id: 'sit_slouch', feet: 0.004, seat: 0.44, group: 'Sitting', name: 'Slouched in an office chair', verdict: 'bad', fix: 'sit_ergo',
+    blurb: 'Pelvis slid forward, lower back rounded, chin poking toward the screen.',
+    props: [['officeChair', { recline: 10 }], ['desk', { item: 'monitor' }]],
+    ctx: { backSupport: true, lumbarSupport: false, armSupport: false },
+    pose: {
+      root: { p: [0, 0.565, 0.03], pitch: -24 },
+      lumbar: { flex: 28 }, thoracic: { flex: 24 }, neck: { flex: 22 }, head: { flex: -20 },
+      clav: { prot: 15 }, shoulder: { flex: 38, abd: 10 }, elbow: { flex: 72, pron: 80 }, wrist: { flex: -20 },
+      hip: { flex: 68, abd: 6 }, knee: { flex: 72 }, ankle: { flex: -6 },
+    },
+    tips: [
+      'Sit all the way back so the backrest supports your pelvis, not just your shoulder blades.',
+      'Add a lumbar roll or cushion if the chair has none.',
+      'Pull the chair in so your forearms rest on the desk instead of reaching.',
+      'Set a reminder to reset your posture and stand up every 30 minutes.',
+    ],
+  },
+  {
+    id: 'sit_laptop', feet: 0.004, seat: 0.44, group: 'Sitting', name: 'Hunched over a laptop', verdict: 'bad', fix: 'sit_laptop_fix',
+    blurb: 'Screen too low and keyboard too close: neck and upper back pay for it.',
+    props: [['officeChair', { recline: 10 }], ['desk', { item: 'laptop' }]],
+    ctx: { backSupport: true, lumbarSupport: true, armSupport: false },
+    pose: {
+      root: { p: [0, 0.585, -0.02], pitch: 6 },
+      lumbar: { flex: 14 }, thoracic: { flex: 30 }, neck: { flex: 34 }, head: { flex: -6 },
+      clav: { prot: 18, elev: 6 }, shoulder: { flex: 30, abd: 10 }, elbow: { flex: 78, pron: 80 }, wrist: { flex: -26 },
+      hip: { flex: 88, abd: 4 }, knee: { flex: 95 },
+    },
+    tips: [
+      'Raise the laptop so the top of the screen is at eye level (a stand or a stack of books).',
+      'Add a separate keyboard and mouse so your arms can stay close to your body.',
+      'Sit back against the backrest instead of leaning in.',
+    ],
+  },
+  {
+    id: 'sit_laptop_fix', feet: 0.004, seat: 0.44, group: 'Sitting', name: 'Laptop raised, separate keyboard', verdict: 'good',
+    blurb: 'Laptop on a stand at eye level with an external keyboard and mouse.',
+    props: [['officeChair', { recline: 10 }], ['desk', { item: 'laptopRaised' }]],
+    ctx: officeCtx,
+    pose: {
+      root: { p: [0, 0.55, -0.1], pitch: -10 },
+      thoracic: { flex: 0 }, neck: { flex: 12 }, head: { flex: 2 },
+      shoulder: { flex: 24, abd: 8 }, elbow: { flex: 88, pron: 80 }, wrist: { flex: -4 },
+      hip: { flex: 76, abd: 4 }, knee: { flex: 84 }, ankle: { flex: 4 },
+    },
+    tips: [
+      'Screen top at eye level keeps the head balanced over the shoulders.',
+      'External keyboard lets elbows stay near 90° with relaxed shoulders.',
+      'Backrest does the work of holding the trunk up.',
+    ],
+  },
+  {
+    id: 'sit_perch', seat: 0.44, group: 'Sitting', name: 'Perched on the edge of the seat', verdict: 'bad', fix: 'sit_ergo',
+    blurb: 'No back support, feet hooked under the chair.',
+    props: [['officeChair', { recline: 10 }], ['desk', { item: 'monitor' }]],
+    ctx: { backSupport: false, armSupport: false },
+    pose: {
+      root: { p: [0, 0.58, 0.13], pitch: 8 },
+      lumbar: { flex: 10 }, thoracic: { flex: 18 }, neck: { flex: 20 }, head: { flex: -10 },
+      clav: { prot: 10 }, shoulder: { flex: 26, abd: 10 }, elbow: { flex: 88, pron: 80 }, wrist: { flex: -14 },
+      hip: { flex: 92, abd: 6 }, knee: { flex: 124 }, ankle: { flex: -28 },
+    },
+    tips: [
+      'Slide back so your back can rest against the chair.',
+      'Keep feet flat in front of you, not tucked under the seat.',
+      'If you like to sit forward, use a forward-tilting seat or a kneeling chair for short spells.',
+    ],
+  },
+  {
+    id: 'sit_armrest', feet: 0.004, seat: 0.44, group: 'Sitting', name: 'Leaning on one armrest', verdict: 'bad', fix: 'sit_ergo',
+    blurb: 'Weight shifted to one side, chin propped on a hand.',
+    props: [['officeChair', { recline: 10 }], ['desk', { item: 'monitor' }]],
+    ctx: { backSupport: true, armSupport: 'r', elbowLean: 'r' },
+    pose: {
+      root: { p: [-0.02, 0.585, -0.06], pitch: -4, lean: 3 },
+      lumbar: { flex: 10, lat: 14 }, thoracic: { flex: 8, lat: 8 }, neck: { flex: 6, lat: -14 }, head: { flex: 4 },
+      clav_r: { elev: 12, prot: 8 }, shoulder_r: { flex: 42, abd: 22, horiz: 10 }, elbow_r: { flex: 138, pron: 20 }, wrist_r: { flex: -30 },
+      shoulder_l: { flex: 22, abd: 8 }, elbow_l: { flex: 80, pron: 80 },
+      hip: { flex: 84 }, knee: { flex: 90 },
+    },
+    tips: [
+      'Keep both forearms equally supported and your weight even on both sit bones.',
+      'Don\'t rest the inner elbow on a hard edge; pad the armrest if you lean.',
+      'If you prop your head, switch sides and take frequent breaks.',
+    ],
+  },
+  {
+    id: 'sit_crossed', feet: 0.004, feetSkip: ['l'], seat: 0.44, group: 'Sitting', name: 'Legs crossed knee over knee', verdict: 'bad', fix: 'sit_dining_good',
+    blurb: 'One knee resting on the other for long periods.',
+    props: [['diningChair']],
+    ctx: { backSupport: true },
+    pose: {
+      root: { p: [0, 0.57, -0.06], pitch: -4, yaw: -6, lean: -3 },
+      lumbar: { flex: 10, lat: 4, rot: 6 }, thoracic: { flex: 6 }, neck: { flex: 6 },
+      shoulder: { flex: 26, abd: 6 }, elbow: { flex: 60, pron: 40 },
+      hip_l: { flex: 102, abd: -16, rot: 6 }, knee_l: { flex: 80 }, ankle_l: { flex: -16 },
+      hip_r: { flex: 86, abd: 4 }, knee_r: { flex: 88 },
+    },
+    tips: [
+      'Keep both feet flat; if you want to cross, cross at the ankles instead.',
+      'Alternate sides and uncross every few minutes.',
+      'Numbness on the outer shin or a floppy foot after uncrossing means the nerve was compressed: stop crossing.',
+    ],
+  },
+  {
+    id: 'sit_dining_good', feet: 0.004, seat: 0.44, group: 'Sitting', name: 'Dining chair, feet flat', verdict: 'good',
+    blurb: 'Sitting back, both feet on the floor, weight even.',
+    props: [['diningChair']],
+    ctx: { backSupport: true },
+    pose: {
+      root: { p: [0, 0.57, -0.07], pitch: -4 },
+      thoracic: { flex: 0 }, neck: { flex: 4 },
+      shoulder: { flex: 26, abd: 6 }, elbow: { flex: 60, pron: 40 },
+      hip: { flex: 86, abd: 5 }, knee: { flex: 88 },
+    },
+    tips: ['Even weight on both sit bones and both feet.', 'Back resting against the chair.', 'Knees roughly level with hips.'],
+  },
+  {
+    id: 'sit_stool', seat: 0.76, group: 'Sitting', name: 'Bar stool, feet dangling', verdict: 'bad', fix: 'sit_stool_fix',
+    blurb: 'Feet hanging, thighs resting on the seat edge, no backrest.',
+    props: [['barStool', { footrest: false }]],
+    ctx: { backSupport: false, supports: [0] },
+    pose: {
+      root: { p: [0, 0.875, -0.02], pitch: -8 },
+      lumbar: { flex: 22 }, thoracic: { flex: 20 }, neck: { flex: 14 }, head: { flex: -6 },
+      shoulder: { flex: 24, abd: 8 }, elbow: { flex: 50, pron: 40 },
+      hip: { flex: 86, abd: 6 }, knee: { flex: 52 }, ankle: { flex: -28 },
+    },
+    tips: [
+      'Rest your feet on the footrest or rung so your thighs aren\'t hanging off the seat edge.',
+      'Choose a stool with a backrest for anything longer than a quick sit.',
+      'Stand up and move every 30 minutes.',
+    ],
+  },
+  {
+    id: 'sit_stool_fix', feet: 0.335, seat: 0.76, group: 'Sitting', name: 'Bar stool, feet on the footrest', verdict: 'good',
+    blurb: 'Feet supported, hips over the sit bones.',
+    props: [['barStool', { footrest: true, ringY: 0.33 }]],
+    ctx: { backSupport: false, supports: [0, 0.33] },
+    pose: {
+      root: { p: [0, 0.875, -0.04], pitch: 2 },
+      lumbar: { flex: 2 }, thoracic: { flex: 2 }, neck: { flex: 4 },
+      shoulder: { flex: 24, abd: 8 }, elbow: { flex: 50, pron: 40 },
+      hip: { flex: 86, abd: 6 }, knee: { flex: 112 }, ankle: { flex: 6 },
+    },
+    tips: ['Feet on the rung take the weight off the back of the thighs.', 'Sit on the sit bones, not the tailbone.'],
+  },
+  {
+    id: 'sit_sofa', feet: 0.004, seat: 0.39, group: 'Sitting', name: 'Sofa slump with laptop on lap', verdict: 'bad', fix: 'sit_sofa_fix',
+    blurb: 'Sunk into the cushions, looking down at a laptop.',
+    props: [['sofa'], ['lapLaptop']],
+    ctx: { backSupport: true, armSupport: false },
+    pose: {
+      root: { p: [0, 0.525, -0.12], pitch: -46 },
+      lumbar: { flex: 28 }, thoracic: { flex: 16 }, neck: { flex: 50 }, head: { flex: 4 },
+      clav: { prot: 12 }, shoulder: { flex: 26, abd: 12 }, elbow: { flex: 70, pron: 80 }, wrist: { flex: -32 },
+      hip: { flex: 48, abd: 6 }, knee: { flex: 70 },
+    },
+    tips: [
+      'Sit back into the corner of the sofa with a firm cushion behind your lower back.',
+      'Raise the laptop on a pillow or lap desk.',
+      'For anything longer than 20 minutes, move to a table and chair.',
+    ],
+  },
+  {
+    id: 'sit_sofa_fix', feet: 0.004, seat: 0.41, group: 'Sitting', name: 'Sofa with back cushion and lap pillow', verdict: 'good',
+    blurb: 'Lower back supported, laptop raised on a pillow.',
+    props: [['sofa', { cushion: true }], ['lapLaptop', { raise: 0.11 }]],
+    ctx: { backSupport: true, lumbarSupport: true, armSupport: true },
+    pose: {
+      root: { p: [0, 0.53, -0.16], pitch: -12 },
+      lumbar: { flex: 0 }, thoracic: { flex: 2 }, neck: { flex: 22 }, head: { flex: 2 },
+      shoulder: { flex: 24, abd: 12 }, elbow: { flex: 85, pron: 80 }, wrist: { flex: -8 },
+      hip: { flex: 80, abd: 6 }, knee: { flex: 88 },
+    },
+    tips: ['A cushion fills the gap behind the lower back.', 'Pillow under the laptop brings the screen closer to eye level.'],
+  },
+  {
+    id: 'sit_floor', seat: 0.012, group: 'Sitting', name: 'Cross-legged on the floor, slumped', verdict: 'bad', fix: 'sit_floor_fix',
+    blurb: 'Hips lower than knees forces the pelvis to roll back.',
+    props: [['floorMat']],
+    ctx: { backSupport: false, hardSeat: true, supports: [0] },
+    pose: {
+      root: { p: [0, 0.2, 0], pitch: -16 },
+      lumbar: { flex: 28 }, thoracic: { flex: 22 }, neck: { flex: 16 }, head: { flex: -6 },
+      shoulder: { flex: 34, abd: 14 }, elbow: { flex: 32, pron: 30 },
+      hip: { flex: 84, abd: 46, rot: -66 }, knee: { flex: 134 }, ankle: { flex: -20 },
+    },
+    tips: [
+      'Sit on a firm cushion or folded blanket so your hips are higher than your knees.',
+      'Support floating knees with blocks or cushions.',
+      'Change position every 15–20 minutes.',
+    ],
+  },
+  {
+    id: 'sit_floor_fix', seat: 0.152, group: 'Sitting', name: 'Sitting on a floor cushion', verdict: 'good',
+    blurb: 'Hips raised on a cushion so the pelvis can stay upright.',
+    props: [['floorMat', { cushion: 0.14 }]],
+    ctx: { backSupport: false, supports: [0] },
+    pose: {
+      root: { p: [0, 0.27, -0.06], pitch: 4 },
+      lumbar: { flex: 0 }, thoracic: { flex: 2 }, neck: { flex: 6 },
+      shoulder: { flex: 34, abd: 14 }, elbow: { flex: 32, pron: 30 },
+      hip: { flex: 62, abd: 30, rot: -60 }, knee: { flex: 150 }, ankle: { flex: -30 },
+    },
+    tips: ['A cushion tilts the pelvis forward and keeps the lower back curve.', 'Knees resting lower than hips.'],
+  },
+  {
+    id: 'sit_car', feetFlat: false, feet: 0.13, seat: 0.36, group: 'Sitting', name: 'Car seat reclined, reaching for the wheel', verdict: 'bad', fix: 'sit_car_fix',
+    blurb: 'Too far from the wheel: straight arms and a poking chin.',
+    props: [['carSeat', { recline: 36, wheelZ: 0.66 }]],
+    ctx: { backSupport: true, supports: [0.05, 0.12] },
+    pose: {
+      root: { p: [0, 0.45, -0.07], pitch: -30 },
+      lumbar: { flex: 16 }, thoracic: { flex: 12 }, neck: { flex: 30 }, head: { flex: -18 },
+      clav: { prot: 14 }, shoulder: { flex: 82, abd: 14 }, elbow: { flex: 8, pron: 20 }, wrist: { flex: -10 },
+      hip: { flex: 62, abd: 6 }, knee: { flex: 42 }, ankle: { flex: -6 },
+    },
+    tips: [
+      'Move the seat close enough that your wrists rest on top of the wheel with shoulders still against the backrest.',
+      'Backrest at about 100–110°, headrest level with the back of your head.',
+      'Knees slightly bent when the pedals are fully pressed.',
+    ],
+  },
+  {
+    id: 'sit_car_fix', feetFlat: false, feet: 0.06, seat: 0.36, group: 'Sitting', name: 'Car seat set up well', verdict: 'good',
+    blurb: 'Close to the wheel, backrest near upright, head supported.',
+    props: [['carSeat', { recline: 18, wheelZ: 0.48 }]],
+    ctx: { backSupport: true, lumbarSupport: true, headSupport: true, supports: [0.05, 0.12] },
+    pose: {
+      root: { p: [0, 0.45, -0.1], pitch: -14 },
+      lumbar: { flex: 0 }, thoracic: { flex: 0 }, neck: { flex: 10 }, head: { flex: 0 },
+      shoulder: { flex: 48, abd: 14 }, elbow: { flex: 55, pron: 20 },
+      hip: { flex: 76, abd: 6 }, knee: { flex: 70 }, ankle: { flex: 0 },
+    },
+    tips: ['Elbows bent and relaxed on the wheel.', 'Head close to the headrest.'],
+  },
+  {
+    id: 'sit_phone', feet: 0.004, seat: 0.44, group: 'Sitting', name: 'Texting with head down', verdict: 'bad', fix: 'sit_phone_fix',
+    blurb: 'Phone in the lap, head dropped forward ("text neck").',
+    props: [['diningChair'], ['phone', { side: 'r' }]],
+    ctx: { backSupport: true, phone: 'r' },
+    pose: {
+      root: { p: [0, 0.57, -0.06], pitch: -6 },
+      lumbar: { flex: 16 }, thoracic: { flex: 20 }, neck: { flex: 46 }, head: { flex: 12 },
+      clav: { prot: 12 },
+      shoulder_r: { flex: 18, abd: 6, horiz: 12 }, elbow_r: { flex: 108, pron: 10 }, wrist_r: { flex: -12 },
+      shoulder_l: { flex: 16, abd: 4, horiz: 22 }, elbow_l: { flex: 100, pron: 40 },
+      hip: { flex: 86, abd: 5 }, knee: { flex: 88 },
+    },
+    tips: [
+      'Bring the phone up toward eye level instead of dropping your eyes and head to it.',
+      'Rest your elbows on a table, armrests or a cushion so holding it up is effortless.',
+      'Use voice input or a laptop for long replies.',
+    ],
+  },
+  {
+    id: 'sit_phone_fix', feet: 0.004, seat: 0.44, group: 'Sitting', name: 'Phone raised, elbow supported', verdict: 'good',
+    blurb: 'Phone near eye level with the arm braced.',
+    props: [['diningChair'], ['phone', { side: 'r' }]],
+    ctx: { backSupport: true, phone: 'r', armSupport: 'r' },
+    pose: {
+      root: { p: [0, 0.57, -0.07], pitch: -4 },
+      thoracic: { flex: 0 }, neck: { flex: 10 }, head: { flex: 0 },
+      shoulder_r: { flex: 56, abd: 4, horiz: 22 }, elbow_r: { flex: 128, pron: 10 }, wrist_r: { flex: -6 },
+      shoulder_l: { flex: 30, horiz: 55 }, elbow_l: { flex: 96, pron: 40 },
+      hip: { flex: 86, abd: 5 }, knee: { flex: 88 },
+    },
+    tips: ['Head stays balanced over the shoulders.', 'Opposite hand braces the elbow so the shoulder can relax.', 'Switch hands every few minutes: a sharply bent elbow still loads the ulnar nerve.'],
+  },
+
+  // ------------------------------------------------------------- Sleeping
+  {
+    id: 'sleep_back', group: 'Sleeping', name: 'On your back, one supportive pillow', verdict: 'good',
+    blurb: 'Neck neutral, small pillow under the knees.',
+    props: [['bed', { pillowH: 0.1 }], ['underKnee']],
+    ctx: { underKnee: true }, ground: BED,
+    pose: {
+      root: { p: [0, 0.68, -0.1], pitch: -90 },
+      neck: { flex: 6 }, shoulder: { abd: 12 }, elbow: { flex: 20 },
+      hip: { flex: 16, abd: 6, rot: -10 }, knee: { flex: 28 }, ankle: { flex: -18 },
+    },
+    tips: [
+      'One pillow that fills the curve of the neck without pushing the chin down.',
+      'A pillow under the knees takes strain off the lower back.',
+      'Arms resting at your sides or on your belly.',
+    ],
+  },
+  {
+    id: 'sleep_back_high', group: 'Sleeping', name: 'On your back, stacked pillows', verdict: 'bad', fix: 'sleep_back',
+    blurb: 'Two pillows push the chin toward the chest all night.',
+    props: [['bed', { pillowH: 0.12, pillows: 2 }]],
+    ctx: {}, ground: BED,
+    pose: {
+      root: { p: [0, 0.68, -0.1], pitch: -90 },
+      neck: { flex: 34 }, head: { flex: 6 }, thoracic: { flex: 6 }, shoulder: { abd: 12 }, elbow: { flex: 20 },
+      hip: { abd: 6, rot: -12 }, knee: { flex: 4 }, ankle: { flex: -22 },
+    },
+    tips: [
+      'Use one pillow that keeps your nose pointing at the ceiling.',
+      'If you need to be propped up (reflux, congestion), raise the whole upper body with a wedge instead of bending the neck.',
+    ],
+  },
+  {
+    id: 'sleep_starfish', group: 'Sleeping', name: 'On your back, arms overhead', verdict: 'bad', fix: 'sleep_back',
+    blurb: 'Hands above the head for hours pinches the shoulders.',
+    props: [['bed', { pillowH: 0.1 }]],
+    ctx: {}, ground: BED,
+    pose: {
+      root: { p: [0, 0.68, -0.05], pitch: -90 },
+      neck: { flex: 6 }, shoulder: { flex: 160, abd: 36 }, elbow: { flex: 70 },
+      hip: { abd: 14, rot: -14 }, knee: { flex: 6 }, ankle: { flex: -22 },
+    },
+    tips: [
+      'Keep arms below shoulder height: at your sides or resting on your belly.',
+      'Hugging a light pillow on your chest helps arms stay down.',
+    ],
+  },
+  {
+    id: 'sleep_stomach', group: 'Sleeping', name: 'On your stomach, head turned', verdict: 'bad', fix: 'sleep_side_good',
+    blurb: 'Neck twisted to one side and lower back arched.',
+    props: [['bed', { pillowH: 0.09 }]],
+    ctx: {}, ground: BED,
+    pose: {
+      root: { p: [0, 0.66, -0.08], yaw: 180, pitch: 90 },
+      lumbar: { flex: -12 }, neck: { rot: 76, lat: 6, flex: -4 },
+      shoulder_l: { abd: 105, rot: -85 }, elbow_l: { flex: 95 },
+      shoulder_r: { abd: 12 }, elbow_r: { flex: 10 },
+      hip_l: { flex: 12, abd: 42, rot: -60 }, knee_l: { flex: 78 },
+      hip_r: { abd: 6 }, ankle: { flex: -40 },
+    },
+    tips: [
+      'Try switching to side-sleeping, hugging a body pillow to recreate the pressure on your front.',
+      'If you stay on your stomach, use a very thin pillow (or none) and put a thin pillow under your hips.',
+      'Avoid sleeping with the arms overhead.',
+    ],
+  },
+  {
+    id: 'sleep_fetal', group: 'Sleeping', name: 'Curled up tight on your side', verdict: 'bad', fix: 'sleep_side_good',
+    blurb: 'Chin tucked, back rounded, wrists curled.',
+    props: [['bed', { pillowH: 0.12 }]],
+    ctx: {}, ground: BED,
+    pose: {
+      root: { p: [0, 0.7, -0.05], pitch: -90, roll: -90 },
+      lumbar: { flex: 40 }, thoracic: { flex: 34 }, neck: { flex: 36 }, head: { flex: 10 },
+      clav: { prot: 16 }, shoulder: { flex: 70, horiz: 18 }, elbow: { flex: 132 }, wrist: { flex: 56 },
+      hip: { flex: 116 }, knee: { flex: 128 }, ankle: { flex: -26 },
+    },
+    tips: [
+      'Uncurl a little: knees gently bent, chin away from the chest.',
+      'Keep wrists straight; a night splint helps if your hands tingle in bed.',
+      'Put a pillow between your knees.',
+    ],
+  },
+  {
+    id: 'sleep_side_arm', group: 'Sleeping', name: 'On your side, arm under the head', verdict: 'bad', fix: 'sleep_side_good',
+    blurb: 'Lower arm tucked overhead under the pillow.',
+    props: [['bed', { pillowH: 0.09 }]],
+    ctx: {}, ground: BED,
+    pose: {
+      root: { p: [0, 0.7, -0.05], pitch: -90, roll: -90 },
+      lumbar: { flex: 6 }, thoracic: { flex: 6 }, neck: { flex: 6, lat: -6 },
+      shoulder_r: { flex: 165, abd: 10 }, elbow_r: { flex: 105 },
+      shoulder_l: { flex: 55, horiz: 20 }, elbow_l: { flex: 40 },
+      hip: { flex: 42 }, knee: { flex: 52 }, ankle: { flex: -20 },
+    },
+    tips: [
+      'Hug a pillow in front of you instead of tucking the arm under your head.',
+      'Use a pillow thick enough to fill the space between ear and mattress, so the arm doesn\'t have to.',
+    ],
+  },
+  {
+    id: 'sleep_side_drop', group: 'Sleeping', name: 'On your side, top leg dropped forward', verdict: 'bad', fix: 'sleep_side_good',
+    blurb: 'No pillow between the knees and a pillow that is too thin.',
+    props: [['bed', { pillowH: 0.05 }]],
+    ctx: {}, ground: BED,
+    pose: {
+      root: { p: [0, 0.7, -0.05], pitch: -90, roll: -90 },
+      lumbar: { flex: 8, rot: 14 }, thoracic: { rot: 8 }, neck: { lat: 14 },
+      shoulder_l: { flex: 50, horiz: 40 }, elbow_l: { flex: 30 },
+      shoulder_r: { flex: 80 }, elbow_r: { flex: 95 },
+      hip_l: { flex: 76, abd: -24, rot: 14 }, knee_l: { flex: 82 },
+      hip_r: { flex: 30 }, knee_r: { flex: 40 }, ankle: { flex: -20 },
+    },
+    tips: [
+      'Place a pillow between your knees so the top hip stays level.',
+      'Use a pillow tall enough to keep your nose in line with your breastbone.',
+    ],
+  },
+  {
+    id: 'sleep_side_good', group: 'Sleeping', name: 'On your side, pillow between the knees', verdict: 'good',
+    blurb: 'Spine straight, knees gently bent and supported.',
+    props: [['bed', { pillowH: 0.12 }], ['kneePillow'], ['hugPillow']],
+    ctx: { kneePillow: true }, ground: BED,
+    pose: {
+      root: { p: [0, 0.7, -0.05], pitch: -90, roll: -90 },
+      lumbar: { flex: 6 }, thoracic: { flex: 6 }, neck: { flex: 2 },
+      shoulder_r: { flex: 78, horiz: 10 }, elbow_r: { flex: 72 },
+      shoulder_l: { flex: 68, horiz: 28 }, elbow_l: { flex: 62 },
+      hip: { flex: 46 }, hip_l: { abd: 4 }, knee: { flex: 62 }, ankle: { flex: -18 },
+    },
+    tips: [
+      'Pillow height matches the distance from your ear to the outside of your shoulder.',
+      'A pillow between the knees keeps the pelvis level.',
+      'Hugging a pillow stops the top shoulder rolling forward.',
+      'Some pressure on the lower shoulder is normal; if it aches, a softer mattress topper or switching sides helps.',
+    ],
+  },
+
+  // ------------------------------------------------------------- Standing
+  {
+    id: 'stand_neutral', group: 'Standing', name: 'Standing tall', verdict: 'good',
+    blurb: 'Ears over shoulders, shoulders over hips.',
+    props: [], ctx: {}, ground: 0,
+    pose: { root: { p: [0, 0.925, 0] } },
+    tips: ['Weight spread evenly over both feet.', 'Knees soft, not locked.', 'Head balanced, chin level.'],
+  },
+  {
+    id: 'stand_text', group: 'Standing', name: 'Standing, looking down at a phone', verdict: 'bad', fix: 'stand_phone_up',
+    blurb: 'Head dropped forward to the screen.',
+    props: [['phone', { side: 'r' }]],
+    ctx: { phone: 'r' }, ground: 0,
+    pose: {
+      root: { p: [0, 0.925, 0], pitch: 2 },
+      thoracic: { flex: 14 }, neck: { flex: 46 }, head: { flex: 12 }, clav: { prot: 12 },
+      shoulder_r: { flex: 26, horiz: 12 }, elbow_r: { flex: 104, pron: 10 }, wrist_r: { flex: -10 },
+      shoulder_l: { flex: 20, horiz: 20 }, elbow_l: { flex: 96, pron: 40 },
+    },
+    tips: ['Lift the phone to eye level instead of lowering your head.', 'Brace the phone arm with the other hand.'],
+  },
+  {
+    id: 'stand_phone_up', group: 'Standing', name: 'Standing, phone at eye level', verdict: 'good',
+    blurb: 'Phone raised, elbow braced against the other arm.',
+    props: [['phone', { side: 'r' }]],
+    ctx: { phone: 'r', armSupport: 'r' }, ground: 0,
+    pose: {
+      root: { p: [0, 0.925, 0] },
+      neck: { flex: 10 },
+      shoulder_r: { flex: 56, horiz: 22 }, elbow_r: { flex: 128, pron: 10 }, wrist_r: { flex: -6 },
+      shoulder_l: { flex: 30, horiz: 60 }, elbow_l: { flex: 96, pron: 40 },
+    },
+    tips: ['Head stays stacked over the shoulders.', 'Brace the elbow with the other arm and switch hands every few minutes.'],
+  },
+  {
+    id: 'stand_hip', group: 'Standing', name: 'Hanging on one hip', verdict: 'bad', fix: 'stand_neutral',
+    blurb: 'All the weight on the right leg, pelvis dropped on the left.',
+    props: [], ctx: {}, ground: 0,
+    pose: {
+      root: { p: [-0.04, 0.925, 0], lean: -7 },
+      lumbar: { lat: -9 }, thoracic: { lat: -3 }, neck: { lat: 4 },
+      hip_r: { abd: -7 }, hip_l: { abd: 4, flex: 10 }, knee_l: { flex: 18 }, ankle_l: { flex: 4 },
+      shoulder: { abd: 8 }, elbow: { flex: 12 },
+    },
+    tips: ['Stand with weight on both feet.', 'If you have to stand a long time, rest one foot on a low step and swap regularly.'],
+  },
+];
+
+export const PRESET_BY_ID = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
+export const PRESET_GROUPS = ['Sitting', 'Sleeping', 'Standing'];

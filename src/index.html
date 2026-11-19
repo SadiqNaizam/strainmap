@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strainmap: how posture loads your muscles and nerves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;750&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #e6ebe7;
+  --panel: #f6f8f6;
+  --card: #ffffff;
+  --line: #cfd8d2;
+  --ink: #182524;
+  --muted: #556563;
+  --teal: #1f6f68;
+  --teal-d: #134d48;
+  --teal-l: #dcebe7;
+  --pain: #4b5fd6;
+  --nerve: #e7c35a;
+  --hot: #c93a35;
+  --hot-l: #f8e3df;
+  --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+h2, h3 { margin: 0; }
+
+.app { display: grid; grid-template-columns: 330px minmax(0, 1fr) 360px; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { font-size: 21px; font-weight: 750; letter-spacing: -0.015em; display: flex; align-items: center; gap: 10px; }
+.brand svg { flex: none; }
+.tagline { color: var(--muted); font-size: 14px; max-width: 52ch; }
+.legend { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend .ramp { display: inline-flex; align-items: center; gap: 6px; }
+.legend .ramp i { width: 84px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #dfe4df, #f1d48a 22%, #ee9a4a 50%, #d9453a 78%, #a8122b); display: inline-block; }
+.legend .sw { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw b { width: 18px; height: 4px; border-radius: 2px; display: inline-block; }
+
+aside { overflow-y: auto; background: var(--panel); min-height: 0; }
+#left { border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+#right { border-left: 1px solid var(--line); }
+
+/* Tabs */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 12px 14px 10px; position: sticky; top: 0; background: var(--panel); z-index: 2; border-bottom: 1px solid var(--line); }
+.tabs button { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 8px 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.tabs button[aria-selected=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.panel { padding: 14px; }
+.panel > p.lead { margin: 2px 2px 12px; color: var(--muted); font-size: 14px; }
+
+/* Preset list */
+h3.group { font-size: 13px; font-weight: 600; color: var(--muted); margin: 16px 2px 6px; }
+h3.group:first-child { margin-top: 2px; }
+ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.preset { width: 100%; text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; padding: 9px 10px 9px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; position: relative; }
+.preset:hover { background: #edf1ee; }
+.preset.active { background: var(--card); border-color: var(--line); box-shadow: inset 3px 0 0 var(--teal); }
+.pname { font-weight: 600; font-size: 14.5px; }
+.pblurb { grid-column: 1; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.verdict { grid-column: 2; grid-row: 1; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 10px; align-self: start; }
+.verdict.bad { color: #9d2a26; background: var(--hot-l); }
+.verdict.good { color: var(--teal-d); background: var(--teal-l); }
+
+/* Pose editor */
+.editbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 10px; font-size: 14px; }
+.editbar label { display: inline-flex; gap: 6px; align-items: center; }
+.textbtn { background: none; border: none; color: var(--teal); font-weight: 600; padding: 4px 2px; }
+.jtitle { font-size: 17px; margin: 2px 2px 10px; }
+.dof { margin: 0 2px 14px; }
+.dof label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+.dof output { font-variant-numeric: tabular-nums; color: var(--teal-d); }
+.dof input[type=range], .time input[type=range] { width: 100%; accent-color: var(--teal); margin: 6px 0 2px; }
+.ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.jpick { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; display: grid; gap: 10px; }
+.jglabel { display: block; font-size: 13px; color: var(--muted); margin: 0 2px 4px; }
+.jbtns { display: flex; flex-wrap: wrap; gap: 4px; }
+.jbtn { border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 4px 8px; font-size: 13px; }
+.jbtn[aria-pressed=true] { background: #e2672b; border-color: #e2672b; color: #fff; }
+
+/* Pain */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 5px 11px; font-size: 13.5px; text-align: left; }
+.chip[aria-pressed=true] { background: var(--pain); border-color: var(--pain); color: #fff; }
+#painResults section { margin-top: 18px; }
+#painResults h3, .tips h3, .zh { font-size: 15px; font-weight: 700; margin: 0 2px 8px; }
+.causes, .exlist, .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.causes button { width: 100%; display: grid; grid-template-columns: 1fr 56px 38px; gap: 8px; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 10px; font-size: 14px; }
+.exlist > li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.exlist > li.playing { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+.exhead { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.exname { display: block; font-weight: 600; }
+.exdose { display: block; color: var(--muted); font-size: 13px; }
+.exsteps { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
+.plain li { padding-left: 14px; position: relative; font-size: 14px; }
+.plain li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+.flags { background: #fbf1ee; border: 1px solid #efcfc8; border-radius: 10px; padding: 12px 14px; }
+.flags ul { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 4px; }
+.fine { color: var(--muted); font-size: 12.5px; margin: 10px 2px 0; }
+.empty { color: var(--muted); font-size: 14px; }
+
+/* Buttons */
+.primary, .secondary { border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 14px; border: 1px solid var(--teal); white-space: nowrap; }
+.primary { background: var(--teal); color: #fff; }
+.primary:hover { background: var(--teal-d); }
+.secondary { background: var(--card); color: var(--teal-d); }
+.primary.small { padding: 5px 11px; font-size: 13px; }
+
+/* Stage */
+#stage { position: relative; overflow: hidden; min-height: 0; }
+#scene { display: block; width: 100%; height: 100%; touch-action: none; }
+#labels { position: absolute; inset: 0; pointer-events: none; }
+.tag { position: absolute; left: 0; top: 0; pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 7px; border-radius: 12px; border: 1px solid rgba(24,37,36,0.12); background: rgba(255,255,255,0.92); font-size: 12.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 3px rgba(24,37,36,0.08); }
+.posing .tag { pointer-events: none; opacity: 0.72; }
+.tag i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+#stageHint[hidden] { display: none; }
+#stageHint { position: absolute; left: 16px; top: 12px; font-size: 13px; color: var(--muted); background: rgba(246,248,246,0.85); padding: 4px 10px; border-radius: 6px; pointer-events: none; }
+.toolbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 24px); }
+.seg { display: flex; background: rgba(255,255,255,0.94); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; box-shadow: 0 2px 10px rgba(24,37,36,0.08); }
+.seg button { border: none; background: transparent; border-radius: 7px; padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed=true] { background: var(--teal-l); color: var(--teal-d); }
+#exBanner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 8px 8px 14px; display: flex; gap: 14px; align-items: center; font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+#exBanner[hidden] { display: none; }
+#exBanner small { display: block; opacity: 0.75; font-size: 12.5px; }
+#exBanner button { background: #fff; color: var(--ink); border: none; border-radius: 7px; padding: 6px 12px; font-weight: 600; }
+
+/* Exercise report */
+.exdosebox { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
+.exdosebox span { font-size: 12.5px; color: var(--muted); }
+.exdosebox strong { font-size: 18px; }
+.targets { font-size: 13.5px; color: var(--muted); margin: 12px 2px 0; }
+.targets i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2f9c8f; margin-right: 6px; vertical-align: -1px; }
+
+/* Report */
+#report { padding: 16px 16px 24px; }
+.rsub { margin: 0; color: var(--muted); font-size: 13px; }
+.rtitle { font-size: 20px; line-height: 1.25; margin: 2px 0 14px; letter-spacing: -0.01em; }
+.score { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.snum { font-size: 46px; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.score.low .snum { color: var(--teal); }
+.score.mid .snum { color: #c26b1c; }
+.score.high .snum { color: var(--hot); }
+.sdesc strong { display: block; font-size: 16px; }
+.sdesc span { font-size: 12.5px; color: var(--muted); }
+.sbar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: #e7ece9; overflow: hidden; margin-top: 6px; }
+.sbar i { display: block; height: 100%; background: currentColor; }
+.score.low .sbar i { background: var(--teal); }
+.score.mid .sbar i { background: #e09a45; }
+.score.high .sbar i { background: var(--hot); }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 0; }
+.metrics > div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 9px; }
+.metrics dt { font-size: 12px; color: var(--muted); line-height: 1.25; }
+.metrics dd { margin: 3px 0 0; font-size: 21px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.metrics small { font-size: 11.5px; color: var(--muted); }
+.fixbox { margin-top: 12px; display: grid; gap: 6px; }
+.fixbox span { font-size: 12.5px; color: var(--muted); }
+.zh { margin-top: 18px !important; }
+.zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.zrow { width: 100%; display: grid; grid-template-columns: 1fr auto 56px 36px; gap: 8px; align-items: center; text-align: left; background: transparent; border: none; border-radius: 7px; padding: 6px 6px; font-size: 14px; }
+.zrow:hover { background: #edf1ee; }
+.zones li.open { background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
+.zname { font-weight: 600; line-height: 1.25; }
+.kind { font-size: 11.5px; padding: 1px 6px; border-radius: 8px; background: #eef2ef; color: var(--muted); }
+.kind.nerve { background: #fbf3d9; color: #7a5b06; }
+.kind.joint { background: #e9ecf6; color: #3c4a80; }
+.zbar { height: 6px; border-radius: 3px; background: #e7ece9; overflow: hidden; }
+.zbar i { display: block; height: 100%; }
+.zval { font-variant-numeric: tabular-nums; font-size: 13px; text-align: right; color: var(--muted); }
+.zdetail { padding: 0 10px 10px; font-size: 13.5px; }
+.zdetail p { margin: 6px 0 0; }
+.why { margin: 2px 0 6px; padding-left: 18px; }
+.why li { margin: 2px 0; }
+.tips { margin-top: 18px; }
+.tips ul, .tips ol { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 5px; }
+.caution { font-size: 13px; color: #8a3b1a; background: #fbf1ee; border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; }
+.time { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.time label { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
+.time output { color: var(--teal-d); }
+.disclaimer { padding: 0 16px 18px; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 300px minmax(0, 1fr) 320px; }
+  .tagline { display: none; }
+}
+@media (max-width: 860px) {
+  .app { display: flex; flex-direction: column; height: auto; }
+  #stage { order: 1; }
+  #right { order: 2; }
+  #left { order: 3; }
+  .tabs { position: static; }
+  .legend { font-size: 12px; gap: 10px; }
+  header { flex-wrap: wrap; gap: 6px 16px; }
+  .legend { margin-left: 0; }
+  #stage { height: 52vh; height: 52svh; min-height: 320px; position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--line); flex: none; }
+  aside { overflow: visible; border: none !important; }
+  #right { border-bottom: 1px solid var(--line) !important; }
+  #stageHint { display: none; }
+  .toolbar { bottom: 8px; gap: 6px; }
+  .seg button { padding: 5px 7px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4" r="3" fill="#182524"/><path d="M11 8v7M6 11c2 1 8 1 10 0M11 15l-3 6M11 15l3 6" stroke="#182524" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="11" cy="11" r="3.2" fill="#d9453a" opacity=".85"/></svg>
+      Strainmap
+    </div>
+    <div class="tagline">See how the way you sit and sleep loads your muscles, joints and nerves, and what to change.</div>
+    <div class="legend" aria-label="Legend">
+      <span class="ramp">Low <i></i> High strain</span>
+      <span class="sw"><b style="background:#e7c35a"></b>Nerve</span>
+      <span class="sw"><b style="background:#4b5fd6"></b>Your pain</span>
+    </div>
+  </header>
+
+  <aside id="left">
+    <div class="tabs" role="tablist" aria-label="Mode">
+      <button role="tab" data-tab="postures" aria-selected="true" aria-controls="panel-postures">Postures</button>
+      <button role="tab" data-tab="pose" aria-selected="false" aria-controls="panel-pose">Move joints</button>
+      <button role="tab" data-tab="pain" aria-selected="false" aria-controls="panel-pain">Pain relief</button>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-postures">
+      <div id="presetList"></div>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-pose" hidden>
+      <p class="lead">Drag the dots on the figure, or pick a joint and use the sliders. The strain map updates as you move.</p>
+      <div class="editbar">
+        <label><input type="checkbox" id="symToggle"> Move both sides together</label>
+        <button type="button" class="textbtn" id="resetPose">Reset</button>
+      </div>
+      <div id="editor"></div>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-pain" hidden>
+      <p class="lead">Where does it hurt? Click on the figure or choose below.</p>
+      <div class="chips" id="regionChips"></div>
+      <div class="editbar" style="margin-top:8px"><span></span><button type="button" class="textbtn" id="clearPain">Clear</button></div>
+      <div id="painResults"></div>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <canvas id="scene" aria-label="3D figure showing strain on muscles, joints and nerves"></canvas>
+    <div id="labels"></div>
+    <div id="stageHint">Click a glowing area to learn what it is.</div>
+    <div id="exBanner" hidden role="status"><div><span id="exName"></span><small id="exDose"></small></div><button type="button" id="exStop">Stop</button></div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Camera view">
+        <button type="button" data-view="front">Front</button>
+        <button type="button" data-view="side">Side</button>
+        <button type="button" data-view="back">Back</button>
+        <button type="button" data-view="top">Top</button>
+        <button type="button" data-view="34" aria-pressed="true">Angled</button>
+      </div>
+      <div class="seg" role="group" aria-label="Layers">
+        <button type="button" data-layer="heat" aria-pressed="true">Strain</button>
+        <button type="button" data-layer="nerves" aria-pressed="true">Nerves</button>
+        <button type="button" data-layer="xray" aria-pressed="false">X-ray</button>
+        <button type="button" data-layer="labels" aria-pressed="true">Labels</button>
+        <button type="button" data-layer="handles" aria-pressed="false">Joint dots</button>
+      </div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <div id="report" aria-live="polite"></div>
+    <p class="disclaimer">Strain values come from a simplified biomechanical model calibrated to published estimates of neck and disc loading. They are for learning, not diagnosis.</p>
+  </aside>
+</div>
+<script>/*APP*/</script>
+</body>
+</html>
