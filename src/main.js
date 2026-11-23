@@ -264,6 +264,7 @@ function playExercise(id) {
   S.ctx = { backSupport: true };
   frameCamera(keys[keys.length - 1].pose, false, ex.view);
   $('#exBanner').hidden = false;
+  stage.classList.add('exercising');
   $('#stageHint').hidden = true;
   $('#exName').textContent = ex.name;
   $('#exDose').textContent = ex.dose;
@@ -274,6 +275,7 @@ function stopExercise(restore = true) {
   if (!S.ex) return;
   S.ex = null;
   $('#exBanner').hidden = true;
+  stage.classList.remove('exercising');
   $('#stageHint').hidden = false;
   renderPain();
   if (restore && S.scan) showScan(S.scan);

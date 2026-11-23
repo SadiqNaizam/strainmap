@@ -128,7 +128,8 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 #exBanner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 8px 8px 14px; display: flex; gap: 14px; align-items: center; font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
 #exBanner[hidden] { display: none; }
 #exBanner small { display: block; opacity: 0.75; font-size: 12.5px; }
-#exBanner button { background: #fff; color: var(--ink); border: none; border-radius: 7px; padding: 6px 12px; font-weight: 600; }
+#exBanner button { background: #fff; color: var(--ink); border: none; border-radius: 7px; padding: 6px 12px; font-weight: 600; flex: none; }
+#stage.exercising #photoPip { display: none; }
 
 /* Exercise report */
 .exdosebox { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; }
@@ -318,6 +319,13 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   #stageHint { display: none; }
   .toolbar { bottom: 8px; gap: 6px; }
   .seg button { padding: 5px 7px; font-size: 12px; }
+  /* Exercise banner: a slim bar where the toolbar was, so it never covers the head.
+     The dose is in the panel right below the stage. */
+  #stage.exercising .toolbar { display: none; }
+  #exBanner { top: auto; bottom: 8px; left: 8px; right: 8px; transform: none; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; }
+  #exBanner > div { min-width: 0; }
+  #exName { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #exBanner small { display: none; }
   #photoPip { top: 8px; bottom: auto; left: 8px; padding: 3px; }
   #photoPip canvas { width: 64px !important; height: auto !important; }
   .pipbar { font-size: 11px; }
