@@ -8,6 +8,7 @@ import { hotspotsFrom, paintBody, Nerves, heatCss } from './overlays.js';
 import { REGIONS, REGION_BY_ID, EXERCISES, EXERCISE_BY_ID, RED_FLAGS } from './exercises.js';
 import { $, h } from './dom.js';
 import { initTrack, reportSection, renderPip, onScanCleared, addBlobs, trackState } from './track.js';
+import { openCoach, coachModel } from './coach.js';
 const pct = (v) => `${Math.round(v * 100)}%`;
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -268,8 +269,16 @@ function playExercise(id) {
   $('#stageHint').hidden = true;
   $('#exName').textContent = ex.name;
   $('#exDose').textContent = ex.dose;
+  $('#exCoach').textContent = coachModel(ex, keys.map((k) => k.pose)).mode === 'hold' ? 'Time holds' : 'Count reps';
   renderPain();
   renderReport(true);
+}
+let coach = null;
+function startCoach(opts = {}) {
+  if (!S.ex || coach) return null;
+  S.coachPause = !opts.source;
+  coach = openCoach(S.ex.ex, S.ex.keys.map((k) => k.pose), { ...opts, onClose: () => { coach = null; S.coachPause = false; S.dirty = true; } });
+  return coach;
 }
 function stopExercise(restore = true) {
   if (!S.ex) return;
@@ -768,12 +777,18 @@ function openZone(key) {
   const el = document.getElementById(`z-${key}`);
   if (el) el.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
 }
+function coachLabel(m) { return m.mode === 'hold' ? 'Time my holds with the camera' : 'Count my reps with the camera'; }
 function renderExerciseReport() {
   const ex = S.ex.ex;
   const root = $('#report');
+  const m = coachModel(ex, S.ex.keys.map((k) => k.pose));
+  const view = m.want === 'side' ? 'side-on to the camera' : 'facing the camera';
   root.replaceChildren(
     h('div', { class: 'rhead' }, h('p', { class: 'rsub' }, 'Exercise'), h('h2', { class: 'rtitle' }, ex.name)),
     h('div', { class: 'exdosebox' }, h('span', {}, 'How much'), h('strong', {}, ex.dose)),
+    h('div', { class: 'coachbox' },
+      h('button', { type: 'button', class: 'primary', onclick: () => startCoach() }, coachLabel(m)),
+      h('p', {}, `Do it ${view}. The camera checks each ${m.mode === 'hold' ? 'hold' : 'rep'} against the demo and only counts the ones done right${m.approx ? '; this movement is small, so counting is approximate' : ''}. Video stays on your device.`)),
     h('p', { class: 'targets' }, h('i', { 'aria-hidden': 'true' }), 'Teal shows the areas it works on: ', ex.regions.map((r) => REGION_BY_ID[r].name.toLowerCase()).join(', '), '.'),
     h('section', { class: 'tips' }, h('h3', {}, 'How to do it'), h('ol', {}, ex.steps.map((x) => h('li', {}, x))), h('p', { class: 'caution' }, ex.caution)),
     h('div', { class: 'fixbox' }, h('button', { type: 'button', class: 'secondary', onclick: () => stopExercise() }, S.preset ? `Back to "${S.preset.name}"` : 'Stop')));
@@ -947,6 +962,7 @@ function addRegionSpot(regionId) {
 }
 $('#clearPain').addEventListener('click', () => { S.regions.clear(); S.painSpots = []; renderPain(); S.dirty = true; });
 $('#exStop').addEventListener('click', () => stopExercise());
+$('#exCoach').addEventListener('click', () => startCoach());
 
 // ---------------------------------------------------------------------------
 // Toolbar
@@ -984,6 +1000,8 @@ let reportClock = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  // the camera rep counter covers the scene: leave the GPU to the body tracker
+  if (S.coachPause) { requestAnimationFrame(frame); return; }
   if (S.anim) {
     const A = S.anim;
     A.t += dt;
@@ -1056,4 +1074,9 @@ window.__app = {
   showScan, clearScan,
   addPhotos: (blobs) => addBlobs(blobs),
   track: trackState,
+  playExercise,
+  // rep counter; `source` = { el: canvas, frame: () => frameId } replaces the camera (tests)
+  coach: (opts) => startCoach(opts),
+  coachSession: () => coach,
+  canvas,
 };

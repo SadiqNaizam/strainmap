@@ -129,6 +129,59 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 #exBanner[hidden] { display: none; }
 #exBanner small { display: block; opacity: 0.75; font-size: 12.5px; }
 #exBanner button { background: #fff; color: var(--ink); border: none; border-radius: 7px; padding: 6px 12px; font-weight: 600; flex: none; }
+.exbtns { display: flex; gap: 6px; flex: none; }
+#exBanner button.excoach { background: var(--teal); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
+.coachbox { background: var(--teal-l); border: 1px solid #bcd8d1; border-radius: 12px; padding: 12px 14px; margin-top: 10px; display: grid; gap: 6px; }
+.coachbox .primary { justify-self: start; white-space: normal; text-align: left; }
+.coachbox p { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* Camera rep counter (full screen, read from a distance) */
+body.coaching { overflow: hidden; }
+.coach { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: none; background: #0d1414; color: #fff; }
+.coach::backdrop { background: #0d1414; }
+.co-stage { position: absolute; inset: 0; overflow: hidden; }
+.co-stage > video, .co-stage > canvas:not(.co-canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.co-video.mirror { transform: scaleX(-1); }
+.co-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.co-top { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 14px 24px; background: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0)); }
+.co-title { min-width: 0; }
+.co-title h2 { font-size: 19px; font-weight: 750; }
+.co-title p { margin: 2px 0 0; font-size: 13.5px; opacity: 0.88; }
+.co-title .co-note { color: #ffd34d; opacity: 1; }
+.co-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex: none; max-width: 60%; }
+.co-tools button, .co-tools select { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 8px; padding: 6px 10px; font: 600 13.5px var(--font); }
+.co-tools button[aria-pressed=false] { opacity: 0.7; }
+.co-tools select option { color: var(--ink); }
+.co-tools .co-x { width: 36px; height: 34px; padding: 0; font-size: 22px; line-height: 1; }
+.co-count { position: absolute; right: 18px; top: 84px; text-align: right; line-height: 1; text-shadow: 0 2px 14px rgba(0,0,0,0.7); }
+.co-count b { display: block; font-size: clamp(72px, 17vmin, 160px); font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.co-count span { font-size: 20px; font-weight: 600; }
+.co-count small { display: block; margin-top: 6px; font-size: 14px; opacity: 0.9; }
+.co-meter { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 14px; height: min(44vh, 320px); border-radius: 7px; background: rgba(255,255,255,0.2); box-shadow: 0 0 0 2px rgba(0,0,0,0.25); }
+.co-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 7px; background: #fff; transition: height 90ms linear; }
+.co-meter.ok .co-fill { background: #3ddc97; }
+.co-mark { position: absolute; left: -6px; right: -6px; height: 3px; border-radius: 2px; background: #ffd34d; }
+.co-hold { position: absolute; right: 18px; top: 300px; width: 120px; height: 120px; display: grid; place-items: center; }
+.co-hold[hidden] { display: none; }
+.co-hold svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.co-hold b { position: relative; font-size: 46px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.co-cue { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(760px, calc(100% - 32px)); background: rgba(10,16,16,0.84); border-radius: 14px; padding: 12px 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+.co-cue i { grid-row: span 2; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 750; font-size: 24px; background: rgba(255,255,255,0.18); }
+.co-cue span { font-size: clamp(21px, 4.4vmin, 32px); font-weight: 650; line-height: 1.2; }
+.co-cue small { font-size: 14.5px; opacity: 0.88; margin-top: 2px; }
+.co-cue small[hidden] { display: none; }
+.co-cue[data-kind=good] i { background: #3ddc97; color: #0d1414; }
+.co-cue[data-kind=warn] i { background: #ffb547; color: #0d1414; }
+.co-cue[data-kind=bad] i { background: #ff6b5b; color: #0d1414; }
+.co-cue[data-kind=go] i { background: #fff; color: #0d1414; }
+.co-done { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10,16,16,0.72); padding: 16px; }
+.co-done[hidden] { display: none; }
+.co-done > div { background: var(--panel); color: var(--ink); border-radius: 16px; padding: 22px 22px 18px; width: min(420px, 100%); display: grid; gap: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+.co-done h3 { font-size: 15px; color: var(--muted); font-weight: 600; }
+.co-done p { margin: 0; }
+.co-done .co-big { font-size: 30px; font-weight: 750; }
+.co-done .co-muted { color: var(--muted); font-size: 13.5px; }
+.co-donebtns { display: flex; gap: 8px; margin-top: 8px; }
 #stage.exercising #photoPip { display: none; }
 
 /* Exercise report */
@@ -326,6 +379,17 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   #exBanner > div { min-width: 0; }
   #exName { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #exBanner small { display: none; }
+  #exBanner button { padding: 6px 10px; }
+  .co-top { flex-direction: column-reverse; align-items: stretch; gap: 6px; padding: 10px 10px 20px; }
+  .co-title h2 { font-size: 17px; }
+  .co-tools { max-width: none; flex-wrap: nowrap; }
+  .co-tools button, .co-tools select { padding: 5px 8px; font-size: 12.5px; }
+  .co-tools select { min-width: 0; }
+  .co-count { top: 118px; right: 12px; }
+  .co-meter { left: 10px; width: 12px; }
+  .co-hold { top: 238px; right: 10px; width: 96px; height: 96px; }
+  .co-hold svg { width: 96px; height: 96px; }
+  .co-hold b { font-size: 36px; }
   #photoPip { top: 8px; bottom: auto; left: 8px; padding: 3px; }
   #photoPip canvas { width: 64px !important; height: auto !important; }
   .pipbar { font-size: 11px; }
@@ -382,7 +446,7 @@ ul.presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
     <div id="labels"></div>
     <div id="stageHint">Click a glowing area to learn what it is.</div>
     <div id="photoPip" hidden></div>
-    <div id="exBanner" hidden role="status"><div><span id="exName"></span><small id="exDose"></small></div><button type="button" id="exStop">Stop</button></div>
+    <div id="exBanner" hidden role="status"><div><span id="exName"></span><small id="exDose"></small></div><div class="exbtns"><button type="button" id="exCoach" class="excoach">Count reps</button><button type="button" id="exStop">Stop</button></div></div>
     <div class="toolbar">
       <div class="seg" role="group" aria-label="Camera view">
         <button type="button" data-view="front">Front</button>

@@ -15,13 +15,25 @@ import { Rig, SKELETON, JOINT_TYPES, DRIVERS, DEG, makeNeutralPose, buildPose } 
 const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2';
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
 
+let visionP = null;
+function loadVision() {
+  if (!visionP) {
+    visionP = (async () => {
+      const src = `${MP_BASE}/vision_bundle.mjs`;
+      const mp = await import(src);
+      const files = await mp.FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+      return { mp, files };
+    })();
+    visionP.catch(() => { visionP = null; });
+  }
+  return visionP;
+}
+
 let detectorP = null;
 export function loadDetector() {
   if (!detectorP) {
     detectorP = (async () => {
-      const src = `${MP_BASE}/vision_bundle.mjs`;
-      const mp = await import(src);
-      const files = await mp.FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+      const { mp, files } = await loadVision();
       const opts = (delegate) => ({
         baseOptions: { modelAssetPath: MODEL_URL, delegate },
         runningMode: 'IMAGE', numPoses: 1, outputSegmentationMasks: true,
@@ -33,6 +45,25 @@ export function loadDetector() {
     detectorP.catch(() => { detectorP = null; });
   }
   return detectorP;
+}
+
+// A second detector for live video (tracks between frames, no body mask).
+let videoP = null;
+export function loadVideoDetector() {
+  if (!videoP) {
+    videoP = (async () => {
+      const { mp, files } = await loadVision();
+      const opts = (delegate) => ({
+        baseOptions: { modelAssetPath: MODEL_URL, delegate },
+        runningMode: 'VIDEO', numPoses: 1,
+        minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+      });
+      try { return await mp.PoseLandmarker.createFromOptions(files, opts('GPU')); }
+      catch (e) { return mp.PoseLandmarker.createFromOptions(files, opts('CPU')); }
+    })();
+    videoP.catch(() => { videoP = null; });
+  }
+  return videoP;
 }
 
 export function blobToImage(blob) {

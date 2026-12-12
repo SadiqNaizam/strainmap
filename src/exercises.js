@@ -35,17 +35,18 @@ const QUAD = {
 };
 
 // Keyframes are partial poses layered on the base. "hold" is seconds held at that key.
+// Keys come in start/end pairs; "track" is what camera rep counting aims for (reps or timed holds).
 export const EXERCISES = [
   {
     id: 'chinTuck', name: 'Chin tucks', regions: ['head', 'neck', 'armNumb'], props: [['diningChair']],
-    base: SIT, dose: '10 reps, hold 5 s, 2–3 times a day',
+    base: SIT, dose: '10 reps, hold 5 s, 2–3 times a day', track: { reps: 10, hold: 5 },
     steps: ['Sit tall with your eyes level.', 'Glide your chin straight back, making a double chin. Don\'t nod down.', 'Hold, feel the stretch at the base of the skull, then relax.'],
     caution: 'Small movement; stop if it causes dizziness or arm symptoms.',
     keys: [{ pose: { neck: { flex: 4 } }, hold: 0.6 }, { pose: { neck: { flex: -12 }, head: { flex: 18 } }, hold: 1.6 }],
   },
   {
     id: 'upperTrap', name: 'Upper trapezius stretch', regions: ['head', 'neck', 'shoulder'], props: [['diningChair']],
-    base: SIT, dose: 'Hold 30 s, 3 times each side',
+    base: SIT, dose: 'Hold 30 s, 3 times each side', track: { holds: 3, hold: 30, each: true },
     steps: ['Sit tall and hold the seat with one hand to anchor that shoulder.', 'Tilt the opposite ear toward its shoulder.', 'Rest the free hand on your head for a gentle extra stretch.', 'Switch sides.'],
     caution: 'Gentle stretch only; no pulling hard on the head.',
     keys: [
@@ -57,7 +58,7 @@ export const EXERCISES = [
   },
   {
     id: 'levator', name: 'Levator scapulae stretch', regions: ['neck', 'shoulder'], props: [['diningChair']],
-    base: SIT, dose: 'Hold 30 s, 3 times each side',
+    base: SIT, dose: 'Hold 30 s, 3 times each side', track: { holds: 3, hold: 30, each: true },
     steps: ['Turn your head about 45° to one side.', 'Nod your nose down toward that armpit.', 'Place that hand on the back of your head and let its weight deepen the stretch.'],
     caution: 'Stretch, not pain. Keep the opposite shoulder down.',
     keys: [
@@ -69,28 +70,28 @@ export const EXERCISES = [
   },
   {
     id: 'thoracicExt', name: 'Seated upper-back extension', regions: ['upperBack', 'neck', 'head'], props: [['diningChair']],
-    base: { ...SIT, shoulder: { flex: 140, abd: 50, horiz: -10 }, elbow: { flex: 145 } }, dose: '10 slow reps, several times a day',
+    base: { ...SIT, shoulder: { flex: 140, abd: 50, horiz: -10 }, elbow: { flex: 145 } }, dose: '10 slow reps, several times a day', track: { reps: 10 },
     steps: ['Sit with the top of the backrest just below your shoulder blades.', 'Support your head with your hands, elbows wide.', 'Gently arch your upper back over the chair, then return.'],
     caution: 'Move from the upper back, not by arching the lower back or pushing the head.',
     keys: [{ pose: { thoracic: { flex: 6 } }, hold: 0.5 }, { pose: { thoracic: { flex: -22 }, neck: { flex: -10 }, root: { pitch: -8 } }, hold: 1.4 }],
   },
   {
     id: 'doorway', name: 'Doorway chest stretch', regions: ['upperBack', 'shoulder', 'armNumb'], props: [['doorway']],
-    base: { ...STAND, shoulder: { abd: 88, rot: -85 }, elbow: { flex: 90, pron: 0 } }, ground: 0, dose: 'Hold 30 s, 3 times',
+    base: { ...STAND, shoulder: { abd: 88, rot: -85 }, elbow: { flex: 90, pron: 0 } }, ground: 0, dose: 'Hold 30 s, 3 times', track: { holds: 3, hold: 30 },
     steps: ['Stand in a doorway with elbows at shoulder height, forearms on the frame.', 'Step one foot through and lean gently until you feel a stretch across the chest.', 'Keep your chin tucked and ribs down.'],
     caution: 'Stop if you feel tingling down the arm or a pinch at the front of the shoulder; lower the elbows a little.',
     keys: [{ pose: {}, hold: 0.6 }, { pose: { shoulder: { horiz: -28, abd: 88, rot: -85 }, root: { p: [0, 0.925, 0.1], pitch: 6 }, hip_r: { flex: 20 }, knee_r: { flex: 22 }, clav: { prot: -12 } }, hold: 1.8 }],
   },
   {
     id: 'scapSqueeze', name: 'Shoulder blade squeezes', regions: ['upperBack', 'neck', 'shoulder'], props: [['diningChair']],
-    base: { ...SIT, shoulder: { flex: 0, abd: 12 }, elbow: { flex: 90, pron: 0 } }, dose: '2 sets of 10, hold 5 s',
+    base: { ...SIT, shoulder: { flex: 0, abd: 12 }, elbow: { flex: 90, pron: 0 } }, dose: '2 sets of 10, hold 5 s', track: { reps: 10, hold: 5 },
     steps: ['Sit tall, elbows bent at your sides.', 'Draw your shoulder blades back and down, as if into your back pockets.', 'Hold, then release slowly. Don\'t shrug.'],
     caution: 'Keep the neck relaxed throughout.',
     keys: [{ pose: { clav: { prot: 8 } }, hold: 0.5 }, { pose: { clav: { prot: -18, elev: -4 }, shoulder: { flex: -22, abd: 14, rot: -30 }, thoracic: { flex: -6 } }, hold: 1.6 }],
   },
   {
     id: 'catCow', view: 'side', name: 'Cat–cow', regions: ['lowBack', 'upperBack'], props: [['exerciseMat']],
-    base: QUAD, ground: 0.012, dose: '10 slow cycles',
+    base: QUAD, ground: 0.012, dose: '10 slow cycles', track: { reps: 10 },
     steps: ['Start on hands and knees, hands under shoulders and knees under hips.', 'Breathe in and let your belly drop as you lift your chest and tailbone.', 'Breathe out and round your back toward the ceiling, tucking chin and tailbone.'],
     caution: 'Move only within a comfortable range.',
     keys: [
@@ -100,7 +101,7 @@ export const EXERCISES = [
   },
   {
     id: 'childPose', view: 'side', name: 'Child\'s pose', regions: ['lowBack'], props: [['exerciseMat']],
-    base: QUAD, ground: 0.012, dose: 'Hold 30–60 s, 3 times',
+    base: QUAD, ground: 0.012, dose: 'Hold 30–60 s, 3 times', track: { holds: 3, hold: 30 },
     steps: ['From hands and knees, sit your hips back toward your heels.', 'Reach your arms forward along the floor and let your chest sink.', 'Breathe slowly into your lower back.'],
     caution: 'Use a pillow under the hips or chest if knees or hips complain.',
     keys: [
@@ -110,7 +111,7 @@ export const EXERCISES = [
   },
   {
     id: 'kneeChest', view: 'side', name: 'Knee-to-chest', regions: ['lowBack', 'buttock'], props: [['exerciseMat']],
-    base: HOOK, ground: 0.012, dose: 'Hold 20–30 s, 3 times',
+    base: HOOK, ground: 0.012, dose: 'Hold 20–30 s, 3 times', track: { holds: 3, hold: 20 },
     steps: ['Lie on your back with knees bent.', 'Bring both knees toward your chest and hug them gently.', 'Relax your shoulders and breathe.'],
     caution: 'If this increases pain down the leg, stop and try the pelvic tilt instead.',
     keys: [
@@ -120,7 +121,7 @@ export const EXERCISES = [
   },
   {
     id: 'pelvicTilt', view: 'side', name: 'Pelvic tilts', regions: ['lowBack'], props: [['exerciseMat']],
-    base: HOOK, ground: 0.012, dose: '2 sets of 10–15',
+    base: HOOK, ground: 0.012, dose: '2 sets of 10–15', track: { reps: 10 },
     steps: ['Lie on your back with knees bent, feet flat.', 'Gently flatten your lower back into the floor by tightening your stomach and tilting your pelvis.', 'Release back to a small arch. Keep it slow and small.'],
     caution: 'A gentle, rocking movement: it should ease stiffness, not provoke pain.',
     keys: [
@@ -130,7 +131,7 @@ export const EXERCISES = [
   },
   {
     id: 'bridge', view: 'side', name: 'Glute bridge', regions: ['lowBack', 'buttock', 'hipFront'], props: [['exerciseMat']],
-    base: HOOK, ground: 0.012, dose: '2 sets of 10, hold 3 s at the top',
+    base: HOOK, ground: 0.012, dose: '2 sets of 10, hold 3 s at the top', track: { reps: 10, hold: 3 },
     steps: ['Lie on your back, knees bent, feet hip-width apart.', 'Squeeze your buttocks and lift your hips until knees, hips and shoulders line up.', 'Hold, then lower slowly.'],
     caution: 'Lift with the buttocks, not by arching the lower back.',
     keys: [
@@ -140,7 +141,7 @@ export const EXERCISES = [
   },
   {
     id: 'birdDog', view: 'side', name: 'Bird dog', regions: ['lowBack'], props: [['exerciseMat']],
-    base: QUAD, ground: 0.012, dose: '2 sets of 8 each side, hold 3–5 s',
+    base: QUAD, ground: 0.012, dose: '2 sets of 8 each side, hold 3–5 s', track: { reps: 8, hold: 3, each: true },
     steps: ['On hands and knees, brace your stomach gently.', 'Reach one arm forward and the opposite leg back, keeping your back level.', 'Hold, return slowly, switch sides.'],
     caution: 'Keep the pelvis level; only lift as far as you can without twisting.',
     keys: [
@@ -152,7 +153,7 @@ export const EXERCISES = [
   },
   {
     id: 'pressUp', view: 'side', name: 'Prone press-up', regions: ['lowBack', 'buttock'], props: [['exerciseMat']],
-    base: { ...PRONE, shoulder: { flex: 14, abd: 24 }, elbow: { flex: 118, pron: 80 }, wrist: { flex: -50 } }, ground: 0.012, dose: '10 reps, a few times a day',
+    base: { ...PRONE, shoulder: { flex: 14, abd: 24 }, elbow: { flex: 118, pron: 80 }, wrist: { flex: -50 } }, ground: 0.012, dose: '10 reps, a few times a day', track: { reps: 10 },
     steps: ['Lie face down with hands under your shoulders.', 'Keep your hips relaxed on the floor and press your upper body up as far as is comfortable.', 'Lower slowly.'],
     caution: 'Useful when leg pain eases or moves toward the back as you do it. Stop if pain spreads further down the leg.',
     keys: [
@@ -162,7 +163,7 @@ export const EXERCISES = [
   },
   {
     id: 'figure4', name: 'Seated figure-4 stretch', regions: ['buttock', 'lowBack', 'hipFront'], props: [['diningChair']],
-    base: SIT, dose: 'Hold 30 s, 3 times each side',
+    base: SIT, dose: 'Hold 30 s, 3 times each side', track: { holds: 3, hold: 30, each: true },
     steps: ['Sit tall and rest one ankle on the opposite knee.', 'Keeping your back straight, hinge forward from the hips until you feel a stretch deep in the buttock.', 'Switch sides.'],
     caution: 'Go easy if you have hip or knee pain.',
     keys: [
@@ -174,7 +175,7 @@ export const EXERCISES = [
   },
   {
     id: 'sciaticGlide', name: 'Sciatic nerve glide', regions: ['buttock', 'thigh', 'shinFoot'], props: [['diningChair']],
-    base: { ...SIT, lumbar: { flex: 8 }, thoracic: { flex: 10 } }, dose: '10 slow reps, no holding',
+    base: { ...SIT, lumbar: { flex: 8 }, thoracic: { flex: 10 } }, dose: '10 slow reps, no holding', track: { reps: 10 },
     steps: ['Sit with your hands resting on your thighs.', 'Straighten one knee and pull the toes up while you look up to the ceiling.', 'Bend the knee and point the toes while you look down. Keep it flowing.'],
     caution: 'This should feel like a gentle pull at most. Lasting tingling or numbness means it was too much: reduce the range.',
     keys: [
@@ -184,7 +185,7 @@ export const EXERCISES = [
   },
   {
     id: 'hamstring', view: 'side', name: 'Lying hamstring stretch', regions: ['thigh', 'knee'], props: [['exerciseMat']],
-    base: SUPINE, ground: 0.012, dose: 'Hold 30 s, 3 times each leg',
+    base: SUPINE, ground: 0.012, dose: 'Hold 30 s, 3 times each leg', track: { holds: 3, hold: 30, each: true },
     steps: ['Lie on your back with one knee bent.', 'Lift the other leg and hold behind the thigh (or use a towel round the foot).', 'Straighten the knee until you feel a stretch at the back of the thigh.'],
     caution: 'Stretch in the muscle, not tingling down the leg; if you get tingling, bend the knee more.',
     keys: [
@@ -200,7 +201,7 @@ export const EXERCISES = [
       root: { p: [0, 0.6, 0], pitch: 0 }, hip_l: { flex: 88, abd: 4 }, knee_l: { flex: 88 },
       hip_r: { flex: -6 }, knee_r: { flex: 92 }, ankle_r: { flex: -40 }, shoulder: { abd: 8 }, elbow: { flex: 12 },
     },
-    ground: 0.012, dose: 'Hold 30 s, 3 times each side',
+    ground: 0.012, dose: 'Hold 30 s, 3 times each side', track: { holds: 3, hold: 30, each: true },
     steps: ['Kneel on one knee (on a cushion), other foot flat in front.', 'Tuck your tailbone under slightly and shift your weight forward.', 'Feel the stretch at the front of the kneeling hip. Keep your trunk upright.'],
     caution: 'Pad the knee. Don\'t arch the lower back to go further.',
     keys: [
@@ -210,7 +211,7 @@ export const EXERCISES = [
   },
   {
     id: 'ulnarGlide', name: 'Ulnar nerve glide', regions: ['elbow', 'armNumb'], props: [],
-    base: STAND, ground: 0, dose: '10 gentle reps, 2–3 times a day',
+    base: STAND, ground: 0, dose: '10 gentle reps, 2–3 times a day', track: { reps: 10 },
     steps: ['Raise your arm out to the side, palm up, elbow straight.', 'Bend the elbow and bring the hand toward your ear, tipping the wrist back as if making a mask with your fingers.', 'Return slowly. Flowing, not held.'],
     caution: 'Mild pulling is fine; increased tingling that lingers means ease off.',
     keys: [
@@ -220,7 +221,7 @@ export const EXERCISES = [
   },
   {
     id: 'medianGlide', name: 'Median nerve glide', regions: ['wrist', 'armNumb'], props: [],
-    base: STAND, ground: 0, dose: '10 gentle reps, 2–3 times a day',
+    base: STAND, ground: 0, dose: '10 gentle reps, 2–3 times a day', track: { reps: 10 },
     steps: ['Hold your arm out to the side at shoulder height, elbow bent, palm facing forward.', 'Straighten the elbow and bend the wrist back as you tilt your head away from that arm.', 'Return by bending the elbow and tilting your head toward the arm.'],
     caution: 'Keep it gentle and rhythmic. Don\'t hold the end position.',
     keys: [
@@ -230,24 +231,26 @@ export const EXERCISES = [
   },
   {
     id: 'wristStretch', name: 'Wrist flexor and extensor stretch', regions: ['wrist', 'elbow'], props: [],
-    base: STAND, ground: 0, dose: 'Hold 20–30 s each way, 3 times',
+    base: STAND, ground: 0, dose: 'Hold 20–30 s each way, 3 times', track: { holds: 3, hold: 20, each: true },
     steps: ['Hold one arm straight in front, palm up. Use the other hand to gently pull the fingers back and down.', 'Turn the palm down and gently bend the wrist the other way.', 'Keep the elbow straight and shoulders relaxed.'],
     caution: 'Gentle stretch; don\'t force the wrist.',
     keys: [
+      { pose: { shoulder_r: { flex: 88 }, elbow_r: { flex: 2, pron: -80 }, wrist_r: { flex: 0 }, shoulder_l: { flex: 70, horiz: 40 }, elbow_l: { flex: 40, pron: 70 } }, hold: 0.5 },
       { pose: { shoulder_r: { flex: 88 }, elbow_r: { flex: 2, pron: -80 }, wrist_r: { flex: -60 }, shoulder_l: { flex: 70, horiz: 40 }, elbow_l: { flex: 40, pron: 70 } }, hold: 1.4 },
+      { pose: { shoulder_r: { flex: 88 }, elbow_r: { flex: 2, pron: 80 }, wrist_r: { flex: 0 }, shoulder_l: { flex: 70, horiz: 40 }, elbow_l: { flex: 40, pron: 70 } }, hold: 0.5 },
       { pose: { shoulder_r: { flex: 88 }, elbow_r: { flex: 2, pron: 80 }, wrist_r: { flex: 70 }, shoulder_l: { flex: 70, horiz: 40 }, elbow_l: { flex: 40, pron: 70 } }, hold: 1.4 },
     ],
   },
   {
     id: 'wallAngel', name: 'Wall angels', regions: ['shoulder', 'upperBack'], props: [['wall']],
-    base: { root: { p: [0, 0.925, -0.03] }, shoulder: { abd: 80, rot: -80 }, elbow: { flex: 90 } }, ground: 0, dose: '2 sets of 10',
+    base: { root: { p: [0, 0.925, -0.03] }, shoulder: { abd: 80, rot: -80 }, elbow: { flex: 90 } }, ground: 0, dose: '2 sets of 10', track: { reps: 10 },
     steps: ['Stand with your back, head and arms against a wall in a goal-post shape.', 'Slide your arms up the wall as far as you can while keeping contact.', 'Slide back down, squeezing the shoulder blades.'],
     caution: 'Only go as high as you can without pain or arching your back.',
     keys: [{ pose: {}, hold: 0.5 }, { pose: { shoulder: { abd: 150, rot: -80 }, elbow: { flex: 40 } }, hold: 0.8 }],
   },
   {
     id: 'calfStretch', view: 'side', name: 'Standing calf stretch', regions: ['calf', 'knee'], props: [['wall', { pos: [0, 0, 0.82] }]],
-    base: STAND, ground: 0, dose: 'Hold 30 s, 3 times each leg',
+    base: STAND, ground: 0, dose: 'Hold 30 s, 3 times each leg', track: { holds: 3, hold: 30, each: true },
     steps: ['Stand facing a wall with hands on it, one foot back.', 'Keep the back heel down and the back knee straight.', 'Bend the front knee until you feel a stretch in the back calf.'],
     caution: 'Keep the back foot pointing straight forward.',
     keys: [
@@ -257,14 +260,14 @@ export const EXERCISES = [
   },
   {
     id: 'anklePumps', name: 'Ankle pumps', regions: ['calf', 'shinFoot', 'thigh'], props: [['diningChair']],
-    base: { ...SIT, knee: { flex: 40 } }, dose: '20 reps every hour you sit',
+    base: { ...SIT, knee: { flex: 40 } }, dose: '20 reps every hour you sit', track: { reps: 20 },
     steps: ['Sit with legs slightly out in front, heels on the floor.', 'Pull your toes up toward you, then point them away.', 'Keep it brisk to help blood flow from the legs.'],
     caution: 'Pain-free movement.',
     keys: [{ pose: { ankle: { flex: 22 } }, hold: 0.2 }, { pose: { ankle: { flex: -36 } }, hold: 0.2 }],
   },
   {
     id: 'kneeExt', name: 'Seated knee extensions', regions: ['knee'], props: [['diningChair']],
-    base: SIT, dose: '2 sets of 10 each leg, hold 3 s',
+    base: SIT, dose: '2 sets of 10 each leg, hold 3 s', track: { reps: 10, hold: 3, each: true },
     steps: ['Sit tall at the back of the chair.', 'Straighten one knee fully, pulling the toes toward you and tightening the thigh.', 'Hold, then lower slowly. Swap legs.'],
     caution: 'Smooth movement; skip the last few degrees if the kneecap grinds painfully.',
     keys: [
